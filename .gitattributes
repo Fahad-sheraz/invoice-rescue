@@ -1,0 +1,9 @@
+# Git on Windows can change line endings. These rules stop that where it matters.
+* text=auto
+# The client's files must stay exactly as we got them, byte for byte.
+sample/*.csv -text
+backend/invoices/tests/files/* -text
+# Linux on the live server needs LF line endings in scripts.
+*.sh text eol=lf
+*.png binary
+*.woff2 binary

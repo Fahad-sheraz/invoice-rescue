@@ -1,0 +1,28 @@
+# Secrets. Only .env.example (fake values) is committed.
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node and built files (made again by "npm install" and "npm run build")
+node_modules/
+frontend/dist/
+backend/staticfiles/
+
+# Playwright leftovers
+test-results/
+playwright-report/
+
+# Computer and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# The design zip is already unpacked in design/
+stitch_invoice.zip

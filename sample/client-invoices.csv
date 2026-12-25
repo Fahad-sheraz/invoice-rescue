@@ -1,0 +1,21 @@
+invoice_no,customer_name,phone,email,invoice_date,amount,payment_method,status
+INV-1001,Ali Khan,0300-1234567, Ali@Example.com ,01/12/2026,"Rs 1,250.50",Cash,paid
+INV-1002,Sara Ahmed,+92 321 9876543,sara@example.com,2026-12-02,2000,Card,paid
+INV-1001,Ali Khan,0300-1234567, Ali@Example.com ,01/12/2026,"Rs 1,250.50",Cash,paid
+INV-1002,Sara Ahmed,+92 321 9876543,sara@example.com,2026-12-02,2500,Card,paid
+INV-1003,Bilal Ahmed,03331234567,bilal@@example.com,03/12/2026,1500,Cash,paid
+INV-1004,Fatima Noor,0345 1112223,fatima@example.com,12 Dec 2026,(500),Cash,refunded
+INV-1005,Usman Tariq,,usman@example.com,04/12/2026,3000,Bank,paid
+INV-1006,Ayesha Khan,0301-2223334,ayesha@example.com,31/02/2026,1800,Cash,paid
+INV-1007,Hassan Raza,0322-5556667,hassan@example.com,05/12/2026,"Rs 4,000",cash,Paid
+INV-1008,Maryam Ali,+923009998887,maryam@example.com,2026-12-06,750.25,Card,pending
+INV-1009,Ahmed Ali,+92 300 1234567,ali@example.com,06/12/2026,1000,Cash,paid
+INV-1010,Zainab Tariq,0300-123,zainab@example.com,07/12/2026,2200,Card,paid
+INV-1011,Omar Farooq,0311-4445556,omar@example.com,07/12/2026,"1,00O",Cash,paid
+INV-1012,Hira Shah,0334-7778889,hira@example.com,08/12/2026,5200,Bank Transfer,paid
+INV-1013,Imran Sheikh,0305-9990001,imran@example.com,09/12/2026,0,Cash,paid
+INV-1014,Nadia Aslam,0321-1212121,nadia@example.com,10/12/2026,2600,Cash,cancelled
+INV-1015,Kamran Iqbal,0302-3434343,kamran@example.com,2026-12-11,3300,Card,paid
+,No Invoice,0303-4545454,noinvoice@example.com,11/12/2026,1400,Cash,paid
+INV-1016,Sana Malik,0308-5656565,sana@example.com,13/12/2026,Rs. 900,JazzCash,paid
+INV-1017,Tariq Aziz,0309-7878787,tariq@example.com,14/12/2026,1100,EasyPaisa,refunded
