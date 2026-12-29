@@ -1,0 +1,18 @@
+# Tells Render how to build and run the app. There are no secrets in this file.
+services:
+  - type: web
+    name: invoice-rescue
+    runtime: python
+    plan: free
+    region: singapore # choose the same region in Supabase, so both are close together
+    buildCommand: bash build.sh
+    startCommand: cd backend && gunicorn config.wsgi --bind 0.0.0.0:${PORT:-10000} --threads 4 --timeout 60
+    envVars:
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true # Render makes a long random text
+      - key: DATABASE_URL
+        sync: false # Render asks for it. Type it there, never in this file.
+      # The Python and Node versions are in .python-version and .node-version.
+      # The address of the website comes from Render itself, see ALLOWED_HOSTS in settings.py.

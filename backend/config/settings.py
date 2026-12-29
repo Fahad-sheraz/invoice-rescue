@@ -38,6 +38,9 @@ SECRET_KEY = required_setting("SECRET_KEY")
 DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = list_setting("ALLOWED_HOSTS")
+if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+    # Render tells us the address of our website, for example invoice-rescue.onrender.com
+    ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
 CSRF_TRUSTED_ORIGINS = list_setting("CSRF_TRUSTED_ORIGINS")
 
 INSTALLED_APPS = [
@@ -115,6 +118,10 @@ TEMPLATES = [
 STATIC_URL = "/static/"
 STATIC_ROOT = BACKEND_DIR / "staticfiles"
 STATICFILES_DIRS = [REACT_BUILD_DIR] if REACT_BUILD_DIR.exists() else []
+STORAGES = {
+    # Also makes a compressed copy of every file, so the pages load faster.
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 
 
 # --- Security on the live server --------------------------------------------
