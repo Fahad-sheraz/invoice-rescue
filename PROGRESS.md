@@ -10,11 +10,11 @@ A new chat can continue from here. Read `PROMPT.md` first, then this file, then 
 
 ## In progress
 
-- Checkpoint 2
+- Checkpoint 2: the backend is finished and tested. Now the React pages.
 
 ## Next step
 
-- Database models, then the real import
+- React pages: result, Conflicts, Needs Review, Dashboard, Invoices, History
 
 ## Important decisions
 
