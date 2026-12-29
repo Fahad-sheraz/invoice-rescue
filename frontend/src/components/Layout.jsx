@@ -11,12 +11,12 @@ export default function Layout({ onLogout }) {
   const [upload, setUpload] = useState(null);
 
   // The small numbers in the sidebar. We ask for them again on every page.
-  const { data: openWork, reload: reloadOpenWork } = useLoad("open-work/");
   const { pathname } = useLocation();
+  const { data: openWork, reload: reloadOpenWork } = useLoad("open-work/", pathname);
+
   useEffect(() => {
-    reloadOpenWork();
-    window.scrollTo(0, 0);
-  }, [pathname, reloadOpenWork]);
+    window.scrollTo(0, 0); // a new page starts at the top
+  }, [pathname]);
 
   return (
     <div className="flex min-h-screen bg-surface">
