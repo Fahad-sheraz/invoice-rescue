@@ -82,3 +82,96 @@ its own name, and the admin sees a warning.
 **5. Why does one wrong quote mark stop the whole file?**
 A quote that is never closed makes the CSV reader put all the next rows into one cell. Those invoices would
 disappear without a message. It is safer to stop and say which row to correct.
+
+---
+
+# Checkpoint 2: the full app
+
+## What each new file does
+
+**Backend, folder `backend/invoices/`**
+
+| File | What it does |
+|---|---|
+| `models.py` | The database tables: customers, imports, rows, invoices, versions, conflicts, changes. |
+| `migrations/` | Made by Django from `models.py`. It creates the tables. |
+| `saved_data.py` | Reads what is already saved. Also has the lock, so only one person saves at a time. |
+| `importer.py` | Now also saves an import: everything or nothing. |
+| `changes.py` | The only place that changes a saved invoice. It always writes the history too. |
+| `conflicts.py` | Saves the decision "Keep old" or "Use new". |
+| `reviews.py` | Needs Review: checks and saves a fix. |
+| `filters.py` | One function that finds invoices. The dashboard, the list and the export all use it. |
+| `totals.py` | All money calculations. |
+| `exports.py` | Makes the two CSV downloads. |
+
+**Frontend, folder `frontend/src/`**
+
+| File | What it does |
+|---|---|
+| `useLoad.js` | Loads data for a page. Ignores an old answer that arrives too late. |
+| `components/Loaded.jsx` | Shows "Loading", an error with "Try again", or the page. |
+| `components/Layout.jsx` | The sidebar and the page. Loads the small numbers in the sidebar. |
+| `components/Tabs, Pagination, SidePanel, Field, Money, SearchBox, DownloadButton, EmptyNote` | Shared parts. |
+| `pages/` | One file for each page: result, Dashboard, Conflicts, Needs Review, Invoices, History. |
+
+## The database tables
+
+- **Customer**: name, phone, email. A phone can be there only once.
+- **Invoice**: the clean data. `invoice_no` can be there only once.
+- **ImportRun**: one import of one file, with its four counts.
+- **ImportRow**: every row of every import, with the original text, the result and the reason.
+- **InvoiceVersion**: the fingerprints of the versions we already know.
+- **Conflict**: a new version that waits for a decision, and later the decision, who and when.
+- **Change**: the history. Old value, new value, who, when, note.
+
+## How the data moves
+
+**Import:** React sends the same file again, with the four counts that the admin saw. Django takes the lock,
+checks the file again, and compares the counts. If they are different, nothing is saved and the admin sees the new
+preview. If they are the same, it saves the import, all rows, customers, invoices and conflicts in one transaction.
+
+**Dashboard:** `totals.py` asks `filters.py` for the invoices and adds them up. Each link opens the Invoices page
+with the same filter in the address. That page asks the same function, so the numbers always match.
+
+**A fix or a decision:** goes through `changes.py`. It saves the new value, writes the history, and remembers the
+new version.
+
+## My 2-minute talk
+
+> After the preview, the admin clicks Import. The whole import is one transaction. If something fails in the
+> middle, the database goes back, as if nothing happened. I have a test for that.
+>
+> The most interesting part is importing the same file twice. For every invoice I save the fingerprint of each version
+> we have dealt with. If I fix a phone number today and import the old file again tomorrow, the old version is
+> still known. So it is a duplicate, not a false conflict.
+>
+> A conflict never overwrites anything. The admin sees both versions side by side, and only the different field has
+> a colour. Both buttons look the same, because the app should not push the admin to one answer.
+>
+> All money is in one file, `totals.py`. Net collected is paid minus refunds. Pending is separate. Cancelled is
+> not counted. Every total on the dashboard is a link to its invoices, and a test checks that each total is equal
+> to the sum of the rows behind the link.
+>
+> Every change is in the history: old value, new value, who and when. The app has no button and no API to
+> change history.
+
+## 5 questions the reviewer may ask
+
+**1. What happens if two people import the same file at the same moment?**
+Saving uses a lock in PostgreSQL. The second one waits, then Django checks the file again. The counts are different
+now, so nothing is saved and the admin sees a new preview. Also, `invoice_no` is unique in the database.
+
+**2. Why do you send the file again, and not save it during the preview?**
+The preview must save nothing. Also the data can change between the preview and the click, so we must check again.
+
+**3. Why is a refund stored as a positive number?**
+`(500)` and `500` with status refunded mean the same. If one was negative and one positive, they would look like a
+conflict. The status says that it is a refund, and `totals.py` subtracts it.
+
+**4. How can you be sure that no row is lost?**
+Every row is saved in ImportRow with its original text. The database also has a rule: imported + skipped + conflicts +
+rejected must be equal to the total. If not, the import is refused.
+
+**5. Why is there a `'` in front of some texts in the CSV?**
+A text like `=HYPERLINK(...)` would run as a formula in Excel. The `'` stops that. When we import our own file
+again, `cleaning.py` takes the `'` away.
