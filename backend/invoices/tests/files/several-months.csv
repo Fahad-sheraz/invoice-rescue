@@ -1,0 +1,10 @@
+invoice_no,customer_name,phone,email,invoice_date,amount,payment_method,status
+A-1,Ali Khan,0300-1111111,,15/11/2025,1000,Cash,paid
+A-2,Ali Khan,0300-1111111,,30/11/2025,(250.25),Cash,refunded
+A-3,Sara Ahmed,0300-2222222,,31/12/2025,"1,25,000",Bank,paid
+A-4,Sara Ahmed,0300-2222222,,01/01/2026,400.10,Cheque,paid
+A-5,Bilal Raza,0300-3333333,,31/01/2026,99.90,cheque,paid
+A-6,Bilal Raza,0300-3333333,,15/01/2026,777,Card,pending
+A-7,Hira Shah,0300-4444444,,28/02/2026,600,Card,refunded
+A-8,Hira Shah,0300-4444444,,28/02/2026,5000,Card,cancelled
+A-9,Hira Shah,0300-4444444,,01/11/2026,10,JazzCash,paid
