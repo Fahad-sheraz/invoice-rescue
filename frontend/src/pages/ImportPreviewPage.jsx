@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Navigate, useNavigate, useOutletContext } from "react-router";
 
+import { postJson } from "../api.js";
 import Alert from "../components/Alert.jsx";
 import Button from "../components/Button.jsx";
 import CountCard, { CountCards } from "../components/CountCard.jsx";
@@ -33,6 +34,8 @@ const VALID_COLUMNS = [
 export default function ImportPreviewPage() {
   const { upload, setUpload } = useOutletContext();
   const navigate = useNavigate();
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState("");
 
   // After a page refresh the browser has forgotten the file, so we ask for it again.
   if (!upload) return <Navigate to="/import" replace />;
@@ -41,6 +44,28 @@ export default function ImportPreviewPage() {
   function cancel() {
     setUpload(null);
     navigate("/import");
+  }
+
+  async function saveImport() {
+    setIsSaving(true);
+    setError("");
+    try {
+      // We send the file again, with the counts that the admin sees now. Django checks both.
+      const form = new FormData();
+      form.append("file", upload.file);
+      Object.entries(preview.counts).forEach(([name, count]) => form.append(name, count));
+      const saved = await postJson("imports/", form);
+      // replace: the Back button must not open this preview again
+      navigate(`/import/result/${saved.id}`, { replace: true });
+    } catch (problem) {
+      setIsSaving(false);
+      if (problem.data?.preview) {
+        setUpload({ ...upload, preview: problem.data.preview, message: problem.message });
+        window.scrollTo(0, 0);
+      } else {
+        setError(problem.message);
+      }
+    }
   }
 
   return (
@@ -84,19 +109,26 @@ export default function ImportPreviewPage() {
         </section>
 
         <ValidRows rows={preview.valid_rows} />
+        {error && <Alert kind="error">{error}</Alert>}
       </PageBody>
 
       <footer className="mt-auto border-t border-outline-variant bg-surface">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-md px-2xl py-lg">
-          <Button look="secondary" onClick={cancel}>
+          <Button look="secondary" disabled={isSaving} onClick={cancel}>
             Cancel
           </Button>
-          {/* Saving is built in Checkpoint 2. */}
-          <Button disabled>Import {plural(preview.counts.valid, "valid row")}</Button>
+          <Button disabled={isSaving} onClick={saveImport}>
+            {isSaving ? "Importing…" : importLabel(preview.counts.valid)}
+          </Button>
         </div>
       </footer>
     </>
   );
+}
+
+function importLabel(validRows) {
+  // Without new rows we still save the import, so it is visible in History.
+  return validRows === 0 ? "Finish import (0 new records)" : `Import ${plural(validRows, "valid row")}`;
 }
 
 function FileNote({ preview }) {

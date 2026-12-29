@@ -3,6 +3,7 @@ import { useState } from "react";
 import { postJson } from "../api.js";
 import Alert from "../components/Alert.jsx";
 import Button from "../components/Button.jsx";
+import Field from "../components/Field.jsx";
 import Icon from "../components/Icon.jsx";
 
 export default function LoginPage({ onLogin }) {
@@ -43,34 +44,24 @@ export default function LoginPage({ onLogin }) {
         )}
 
         <form className="flex flex-col gap-lg" onSubmit={logIn}>
-          <div className="flex flex-col gap-xs">
-            <label htmlFor="username" className="text-label-md">
-              Username
-            </label>
-            <input
-              id="username"
-              className="field text-body-md"
-              autoComplete="username"
-              autoFocus
-              required
-              value={username}
-              onChange={(event) => setUsername(event.target.value)}
-            />
-          </div>
-          <div className="flex flex-col gap-xs">
-            <label htmlFor="password" className="text-label-md">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              className="field text-body-md"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          </div>
+          <Field
+            id="username"
+            label="Username"
+            autoComplete="username"
+            autoFocus
+            required
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+          />
+          <Field
+            id="password"
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
           <Button type="submit" disabled={isSending} className="w-full">
             {isSending ? "Logging in…" : "Log in"}
           </Button>

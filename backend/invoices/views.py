@@ -182,7 +182,7 @@ def review_fix(request, invoice_id):
     except FixProblem as problem:
         return Response({"error": "Please correct the marked fields.", "errors": problem.errors}, status=400)
     except AlreadyFixed:
-        return error("This invoice is already fixed.", status=409)
+        return error("This invoice is already fixed. Please refresh the page.", status=409)
     return Response({})
 
 
