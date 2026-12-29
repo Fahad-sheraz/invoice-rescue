@@ -6,6 +6,8 @@ from decimal import Decimal
 import pytest
 from playwright.sync_api import expect
 
+from invoices.tests.helpers import import_file, make_csv
+
 IMPORT = "Import 13 valid rows"
 IMPORT_AGAIN = "Finish import (0 new records)"
 
@@ -255,3 +257,50 @@ def test_when_the_server_is_gone_there_is_a_message_and_a_retry(app):
     page.unroute("**/api/dashboard/")
     page.get_by_role("button", name="Try again").click()
     expect(page.get_by_text("Net by month")).to_be_visible()
+
+
+def test_a_double_click_imports_only_once(screen, admin, password, api):
+    screen.log_in(admin, password)
+    screen.open("/import")
+    screen.choose_file()
+    screen.page.get_by_role("button", name=IMPORT).dblclick()
+    expect(screen.page.get_by_role("heading", name="Import complete")).to_be_visible()
+    assert len(api.get("/api/imports/").json()["rows"]) == 1
+
+
+def test_drag_and_drop(screen, admin, password, sample):
+    screen.log_in(admin, password)
+    screen.open("/import")
+    dropped = screen.page.evaluate_handle(
+        """text => {
+            const data = new DataTransfer();
+            data.items.add(new File([text], "dropped.csv"));
+            return data;
+        }""",
+        sample.decode(),
+    )
+    screen.page.get_by_label("Upload CSV file").dispatch_event("drop", {"dataTransfer": dropped})
+    expect(screen.page.get_by_text("dropped.csv")).to_be_visible()
+    assert screen.counts("Import summary counts") == [13, 1, 1, 5]
+
+
+def test_the_amount_is_really_zero(app):
+    app.go_to("Needs Review")
+    app.page.get_by_role("button", name="Fix INV-1013").click()
+    panel = app.page.get_by_label("Fix invoice INV-1013")
+    panel.get_by_label("Amount is really 0").check()
+    panel.get_by_role("button", name="Save fix").click()
+    expect(app.page.get_by_text("INV-1013 is saved.")).to_be_visible()
+    assert app.sidebar_number("Needs Review") == 1
+
+
+def test_page_numbers(screen, admin, password, api):
+    import_file(api, make_csv(*({"invoice_no": f"INV-{number:03}"} for number in range(120))))
+    screen.log_in(admin, password)
+    screen.go_to("Invoices")
+    rows = screen.page.locator("tbody tr")
+    expect(rows).to_have_count(50)
+    screen.page.get_by_role("button", name="Page 3").click()
+    expect(rows).to_have_count(20)
+    screen.page.get_by_label("Filter by Status").select_option("paid")
+    expect(rows).to_have_count(50)  # another filter starts at page 1 again

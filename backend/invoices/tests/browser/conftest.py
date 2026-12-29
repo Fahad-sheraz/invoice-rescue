@@ -25,6 +25,7 @@ def screen(page, live_server, request):
     problems = []
     page.on("console", lambda message: problems.append(message.text) if message.type == "error" else None)
     page.on("pageerror", lambda error: problems.append(str(error)))
+    page.on("response", lambda answer: problems.append(f"{answer.status} {answer.url}") if answer.status >= 500 else None)
     yield Screen(page, live_server.url, request.config.getoption("--save-screenshots"))
     # The browser itself writes a line when an answer is 400, 401 or 409. Those are expected here.
     unexpected = [text for text in problems if "Failed to load resource" not in text]
