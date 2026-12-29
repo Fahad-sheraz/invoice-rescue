@@ -1,5 +1,5 @@
 # Git on Windows can change line endings. These rules stop that where it matters.
-* text=auto
+* text=auto eol=lf
 # The client's files must stay exactly as we got them, byte for byte.
 sample/*.csv -text
 backend/invoices/tests/files/* -text
