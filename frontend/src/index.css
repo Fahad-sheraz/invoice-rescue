@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+/* Fonts are stored in the app, so it looks right without internet too. */
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("./fonts/ibm-plex-sans-latin-ext.woff2") format("woff2");
+  font-weight: 100 700;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("./fonts/ibm-plex-sans-latin.woff2") format("woff2");
+  font-weight: 100 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("./fonts/ibm-plex-mono-500-latin-ext.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("./fonts/ibm-plex-mono-500-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: "Material Symbols Outlined";
+  src: url("./fonts/material-symbols-outlined.woff2") format("woff2");
+  font-weight: 100 700;
+  font-display: block;
+}
+
+/* Colours, sizes and fonts, copied from the tailwind.config in the design files. */
+@theme {
+  --color-primary: #166534;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #dcfce7;
+  --color-on-primary-container: #14532d;
+  --color-surface: #ffffff;
+  --color-on-surface: #0f172a;
+  --color-surface-container-low: #f8fafc;
+  --color-surface-container: #f1f5f9;
+  --color-on-surface-variant: #475569;
+  --color-outline: #cbd5e1;
+  --color-outline-variant: #e2e8f0;
+  --color-valid: #15803d;
+  --color-valid-container: #dcfce7;
+  --color-on-valid-container: #14532d;
+  --color-duplicate-container: #f1f5f9;
+  --color-on-duplicate-container: #334155;
+  --color-warning-container: #fef3c7;
+  --color-on-warning-container: #78350f;
+  --color-conflict-container: #ffedd5;
+  --color-on-conflict-container: #7c2d12;
+  --color-rejected-container: #fee2e2;
+  --color-on-rejected-container: #7f1d1d;
+
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  /* These names also change classes like max-w-sm (it becomes 8px wide!).
+     For a maximum width we therefore write the size itself, for example max-w-[24rem]. */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-sidebar-width: 240px;
+
+  --font-body: "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  --text-headline-lg: 24px;
+  --text-headline-lg--line-height: 32px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-md: 18px;
+  --text-headline-md--line-height: 26px;
+  --text-headline-md--letter-spacing: -0.15px;
+  --text-headline-md--font-weight: 600;
+  --text-title-md: 15px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--letter-spacing: 0px;
+  --text-body-sm--font-weight: 400;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0px;
+  --text-label-lg--font-weight: 500;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.2px;
+  --text-label-md--font-weight: 600;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.25px;
+  --text-label-sm--font-weight: 500;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 18px;
+  --text-mono-sm--letter-spacing: 0px;
+  --text-mono-sm--font-weight: 500;
+}
+
+@layer base {
+  body {
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::placeholder {
+    color: #6b7280;
+    opacity: 1;
+  }
+}
+
+@layer components {
+  /* Every text box, select and note field looks the same. */
+  .field {
+    @apply rounded border border-outline bg-surface px-md py-sm text-on-surface;
+    @apply focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none;
+  }
+
+  /* An icon is a word in a special font: "history" becomes a clock. */
+  .icon {
+    display: inline-block;
+    box-sizing: content-box;
+    width: 1em;
+    height: 1em;
+    overflow: hidden;
+    font-family: "Material Symbols Outlined";
+    font-weight: 400;
+    line-height: 1 !important; /* a class like text-headline-md would cut off the bottom of the icon */
+    letter-spacing: normal;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+    font-feature-settings: "liga";
+  }
+}
