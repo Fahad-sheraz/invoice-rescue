@@ -5,16 +5,16 @@ A new chat can continue from here. Read `PROMPT.md` first, then this file, then 
 ## Done
 
 - Project folders, design, sample file, fonts, pinned packages
-- Backend for the preview: cleaning, CSV reading, classifying, login API, preview API
-- Tests for every cleaning rule, the file rules, duplicates, conflicts, login and preview
+- **Checkpoint 1** (tag `checkpoint-1`): cleaning, classifying, login, preview API, React pages Login, Import and
+  Import Preview, tests, `screenshots/checkpoint-1-preview.png`, `EXPLAIN.md` part 1
 
 ## In progress
 
-- Checkpoint 1: React pages Login, Import and Import Preview
+- Checkpoint 2
 
 ## Next step
 
-- Build the 3 pages, save `screenshots/checkpoint-1-preview.png`, tag `checkpoint-1`
+- Database models, then the real import
 
 ## Important decisions
 
@@ -24,3 +24,6 @@ A new chat can continue from here. Read `PROMPT.md` first, then this file, then 
 - The design has spacing names `sm` and `md`. In Tailwind 4 they make `max-w-sm` 8px and `max-w-md` 12px wide.
   Use `max-w-[24rem]` and `max-w-[28rem]`.
 - The local database is called `invoice_rescue`. The password is only in `.env`.
+- Browser tests need the built pages: run `npm run build` in `frontend/` before `pytest`.
+- `pytest --save-screenshots` makes new pictures. Do not overwrite `checkpoint-1-preview.png` after Checkpoint 1.
+- To run two groups of tests at the same time, give each its own test database: `TOX_PARALLEL_ENV=name pytest ...`
