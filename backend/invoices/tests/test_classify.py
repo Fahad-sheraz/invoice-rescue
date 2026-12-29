@@ -117,18 +117,40 @@ def test_a_rejected_row_does_not_count_as_already_there():
 # --- One customer -----------------------------------------------------------
 
 
-def customers(*rows):
-    """Return a customer number for every row, so [1, 1] means: the same customer."""
-    numbered = [{"invoice_no": f"INV-{number}", **row} for number, row in enumerate(rows)]
-    seen = []
-    for result in check(*numbered):
-        if not any(result.customer is known for known in seen):
-            seen.append(result.customer)
-    return [
-        next(i for i, known in enumerate(seen, 1) if known is result.customer)
-        for result in check_again(numbered, seen)
-    ]
+def number_of_customers(*rows):
+    """Each row gets its own invoice number, so every row is valid."""
+    rows = [{"invoice_no": f"INV-{number}", **row} for number, row in enumerate(rows)]
+    return len({id(result.customer) for result in check(*rows)})
 
 
-def check_again(rows, _):
-    raise NotImplementedError
+def test_two_ways_to_write_a_phone_are_one_customer():
+    rows = [{"phone": "0300-1234567", "email": ""}, {"phone": "+92 300 1234567", "email": ""}]
+    assert number_of_customers(*rows) == 1
+
+
+def test_same_email_is_one_customer_only_if_a_phone_is_missing():
+    assert number_of_customers({"phone": ""}, {"phone": "0300-1234567"}) == 1
+    assert number_of_customers({"phone": "0300-1234567"}, {"phone": ""}) == 1
+    # Two different phones are two different customers, even with the same email.
+    assert number_of_customers({"phone": "0300-1234567"}, {"phone": "0321-9876543"}) == 2
+
+
+def test_without_phone_and_email_we_never_guess_that_two_customers_are_the_same():
+    assert number_of_customers({"phone": "", "email": ""}, {"phone": "", "email": ""}) == 2
+
+
+def test_the_phone_wins_over_the_email():
+    first, second, third = check(
+        {"invoice_no": "A", "phone": "0300-1111111", "email": "one@example.com"},
+        {"invoice_no": "B", "phone": "0300-2222222", "email": "two@example.com"},
+        {"invoice_no": "C", "phone": "0300-2222222", "email": "one@example.com"},
+    )
+    assert third.customer is second.customer
+    assert third.customer is not first.customer
+
+
+def test_each_invoice_keeps_its_own_written_name():
+    first, second = check({"invoice_no": "A"}, {"invoice_no": "B", "customer_name": "Ahmed Ali"})
+    assert first.customer is second.customer
+    assert second.details.customer_name == "Ahmed Ali"
+    assert second.message == "Same phone and email as Ali Khan"
