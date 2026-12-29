@@ -4,7 +4,7 @@ Nothing here reads or writes the database. The caller tells us what is already s
 So the preview and the real import always follow exactly the same rules.
 """
 import hashlib
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import date
 from decimal import Decimal
 
@@ -31,6 +31,20 @@ class InvoiceDetails:
     amount: Decimal
     payment_method: str
     status: str
+
+    def to_json(self):
+        """Only text, so an amount or a date can be saved as JSON without losing anything."""
+        return {name: str(value) for name, value in asdict(self).items()}
+
+    @classmethod
+    def from_json(cls, saved):
+        return cls(
+            **{
+                **saved,
+                "invoice_date": date.fromisoformat(saved["invoice_date"]),
+                "amount": Decimal(saved["amount"]),
+            }
+        )
 
 
 @dataclass
@@ -178,7 +192,9 @@ def classify_row(row, known_invoices, customers):
 
     version = fingerprint(details)
     if version in known.known_versions:
-        return RowResult(row, DUPLICATE, f"same as {known.source}", details)
+        is_current = version == fingerprint(known.details)
+        message = f"same as {known.source}" if is_current else "an earlier version, already checked"
+        return RowResult(row, DUPLICATE, message, details)
 
     is_new_conflict = version not in known.open_conflicts
     known.open_conflicts.add(version)

@@ -5,6 +5,8 @@ from invoices.importer import check_file
 
 from .helpers import make_csv
 
+pytestmark = pytest.mark.django_db  # check_file also looks at the saved invoices
+
 
 def check(*rows):
     """Check a small file and return one result for every row."""
