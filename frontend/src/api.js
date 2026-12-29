@@ -10,7 +10,7 @@ function readCookie(name) {
 // An error with a message that we can show to the admin.
 export class ApiError extends Error {
   constructor(status, data) {
-    super(data.error || "Something went wrong. Please try again.");
+    super(data.error || data.detail || "Something went wrong. Please try again.");
     this.status = status;
     this.data = data;
   }
@@ -48,4 +48,15 @@ export async function postJson(path, data = {}) {
   const body = isForm ? data : JSON.stringify(data);
   const response = await send(path, { method: "POST", headers, body });
   return response.json();
+}
+
+// Save a CSV download. We use fetch and not a plain link, so an error can be shown on the page.
+export async function downloadFile(path) {
+  const response = await send(path);
+  const fileName = /filename="(.+)"/.exec(response.headers.get("Content-Disposition"))[1];
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(await response.blob());
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(link.href);
 }

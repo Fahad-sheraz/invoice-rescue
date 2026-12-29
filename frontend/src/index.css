@@ -141,6 +141,16 @@
     @apply focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none;
   }
 
+  /* We draw our own arrow and keep space for it. In the design the arrow covered the text. */
+  .select {
+    appearance: none;
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23475569' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 8px center;
+    background-repeat: no-repeat;
+    background-size: 20px;
+  }
+
   /* An icon is a word in a special font: "history" becomes a clock. */
   .icon {
     display: inline-block;

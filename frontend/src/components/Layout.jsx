@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { Outlet } from "react-router";
+import { useEffect, useState } from "react";
+import { Outlet, useLocation } from "react-router";
 
+import useLoad from "../useLoad.js";
 import Sidebar from "./Sidebar.jsx";
 
 // The sidebar with the current page next to it.
@@ -9,11 +10,19 @@ export default function Layout({ onLogout }) {
   // They are only in the memory of the browser. Nothing is saved until the admin confirms.
   const [upload, setUpload] = useState(null);
 
+  // The small numbers in the sidebar. We ask for them again on every page.
+  const { data: openWork, reload: reloadOpenWork } = useLoad("open-work/");
+  const { pathname } = useLocation();
+  useEffect(() => {
+    reloadOpenWork();
+    window.scrollTo(0, 0);
+  }, [pathname, reloadOpenWork]);
+
   return (
     <div className="flex min-h-screen bg-surface">
-      <Sidebar onLogout={onLogout} />
+      <Sidebar openWork={openWork} onLogout={onLogout} />
       <main className="flex min-w-0 flex-1 flex-col bg-surface">
-        <Outlet context={{ upload, setUpload }} />
+        <Outlet context={{ upload, setUpload, openWork, reloadOpenWork }} />
       </main>
     </div>
   );

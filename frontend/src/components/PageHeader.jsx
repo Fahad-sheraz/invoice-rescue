@@ -1,6 +1,7 @@
-export default function PageHeader({ title, text, children }) {
+// align: where the parts sit next to each other
+export default function PageHeader({ title, text, align = "items-baseline", children }) {
   return (
-    <header className="flex flex-wrap items-baseline justify-between gap-md">
+    <header className={`flex flex-wrap justify-between gap-md ${align}`}>
       {/* React puts this in the browser tab. */}
       <title>{`${title} — Invoice Rescue`}</title>
       <div className="flex flex-col gap-xs">
