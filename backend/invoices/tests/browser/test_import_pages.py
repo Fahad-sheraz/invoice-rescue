@@ -19,7 +19,7 @@ def test_login_page(screen, admin, password):
 
     page.get_by_label("Password").fill(password)
     page.keyboard.press("Enter")
-    expect(page.get_by_role("heading", name="Import invoices")).to_be_visible()
+    expect(page.get_by_role("heading", name="Dashboard")).to_be_visible()
 
     page.get_by_role("button", name="Log out").click()
     expect(page.get_by_label("Username")).to_be_visible()
@@ -28,6 +28,8 @@ def test_login_page(screen, admin, password):
 def test_preview_of_the_client_file(screen, admin, password):
     page = screen.page
     screen.log_in(admin, password)
+    screen.open("/import")
+    expect(page.get_by_role("heading", name="Import invoices")).to_be_visible()
     screen.save("import")
     screen.choose_file()
 
@@ -46,7 +48,7 @@ def test_preview_of_the_client_file(screen, admin, password):
         "same as row 2",
     ):
         expect(page.get_by_text(reason, exact=True)).to_be_visible()
-    screen.save("checkpoint-1-preview")
+    screen.save("import-preview")
 
     page.get_by_role("button", name="Show 13 rows").click()
     expect(page.get_by_label("Valid rows").locator("tbody tr")).to_have_count(13)
@@ -65,14 +67,18 @@ def test_preview_of_the_client_file(screen, admin, password):
 )
 def test_a_bad_file_shows_a_message_and_no_preview(screen, admin, password, name, content, message):
     screen.log_in(admin, password)
+    screen.open("/import")
     expect(screen.page.get_by_role("alert")).to_have_count(0)
     screen.choose_file({"name": name, "mimeType": "text/plain", "buffer": content})
     expect(screen.page.get_by_role("alert")).to_contain_text(message)
+    if name == "photo.png":
+        screen.save("import-bad-file")
     expect(screen.page.get_by_role("heading", name="Import invoices")).to_be_visible()
 
 
 def test_preview_after_a_refresh_asks_for_the_file_again(screen, admin, password):
     screen.log_in(admin, password)
+    screen.open("/import")
     screen.choose_file()
     expect(screen.page.get_by_role("heading", name="Check before importing")).to_be_visible()
     screen.page.reload()

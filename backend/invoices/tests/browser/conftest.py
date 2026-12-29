@@ -51,6 +51,24 @@ class Screen:
         """file is a path, or a dictionary with name, mimeType and buffer."""
         self.page.get_by_label("CSV file", exact=True).set_input_files(file)
 
+    def go_to(self, page_name):
+        """Click a page in the sidebar."""
+        self.page.get_by_label("Main navigation").get_by_role("link", name=page_name).click()
+        expect(self.page.get_by_role("heading", name=page_name, level=1)).to_be_visible()
+
+    def import_file(self, button, file=SAMPLE_FILE):
+        """Do the whole import: choose the file, look at the preview, click the button."""
+        self.open("/import")
+        self.choose_file(file)
+        self.page.get_by_role("button", name=button).click()
+        expect(self.page.get_by_role("heading", name="Import complete")).to_be_visible()
+
+    def sidebar_number(self, page_name):
+        """The small number next to a page. It must be hidden when it is 0."""
+        link = self.page.get_by_label("Main navigation").get_by_role("link", name=page_name)
+        text = link.inner_text().split(page_name)[1].strip()
+        return int(text) if text else 0
+
     def counts(self, label):
         """Read the four big numbers on Import Preview or on the result page."""
         cards = self.page.get_by_label(label).get_by_role("article")
@@ -62,4 +80,5 @@ class Screen:
         if self.save_screenshots:
             self.page.evaluate("document.fonts.ready")
             self.page.mouse.move(0, 0)  # so no row is coloured by the mouse
+            expect(self.page.get_by_text("Loading…")).to_have_count(0)
             self.page.screenshot(path=SCREENSHOTS / f"{name}.png", full_page=True)
