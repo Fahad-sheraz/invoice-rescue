@@ -175,3 +175,75 @@ rejected must be equal to the total. If not, the import is refused.
 **5. Why is there a `'` in front of some texts in the CSV?**
 A text like `=HYPERLINK(...)` would run as a formula in Excel. The `'` stops that. When we import our own file
 again, `cleaning.py` takes the `'` away.
+
+---
+
+# Checkpoint 3: proof and going live
+
+## What each new file does
+
+| File | What it does |
+|---|---|
+| `build.sh` | Render runs it for every deploy: build React, install Python packages, collect the files, update the tables. |
+| `render.yaml` | Tells Render how to build and start the app. No secrets inside. |
+| `.python-version`, `.node-version` | The versions that Render must use. The same as on my computer. |
+| `management/commands/protect_tables.py` | Closes all tables for other database users. A second lock next to the setting in Supabase. |
+| `README.md` | Setup, tests, going live, assumptions. |
+| `DEMO_SCRIPT.md` | The 5-minute demo. |
+| `CLIENT_UPDATE.md` | The message for the client. |
+| `FINAL_CHECK.md` | Every requirement and where the proof is. |
+
+## How the data moves on the live server
+
+1. The browser opens the Render address, always with https.
+2. Django sends the built React pages. WhiteNoise does this, so one service is enough.
+3. React asks the API on the same address. The login cookie is sent only over https.
+4. Django talks to Supabase through the "Session pooler", with an encrypted connection.
+
+## The libraries, and why
+
+| Library | Why |
+|---|---|
+| Django, Django REST Framework | the backend and the API |
+| psycopg | talks to PostgreSQL |
+| dj-database-url | turns `DATABASE_URL` into Django settings |
+| python-dotenv | reads `.env` on my computer |
+| whitenoise | Django can serve the React files, so we need only one service |
+| gunicorn | runs Django on the live server. `runserver` is only for development. |
+| pytest, pytest-django, pytest-playwright | tests, also in a real browser |
+| React, React Router, Vite, Tailwind CSS | the pages, the addresses, the build and the style |
+
+## My 2-minute talk
+
+> The app runs as one service on Render. During a deploy, `build.sh` builds React and updates the database. If one step
+> fails, the old version stays online.
+>
+> There are no passwords in the code. They come from environment variables. On my computer they are in `.env`, and Git
+> ignores that file.
+>
+> The database is on Supabase. Supabase can show tables on the internet through its Data API. We do not need it, so it
+> is off. I also added a second lock: row level security without any rule. Then only the owner of the tables, our Django app,
+> can see the rows. A test makes another database user and checks that this user sees nothing.
+>
+> The tests check every cleaning rule, all numbers for the client's file, and the real pages in a browser. For example, one
+> test clicks every link on the dashboard and adds up the rows behind it. The tests refuse to run on a database that is not on
+> my computer, so they can never delete live data.
+
+## 5 questions the reviewer may ask
+
+**1. Why one service and not two?**
+It is simpler and cheaper. React and the API have the same address, so we do not need open CORS rules.
+
+**2. What is CSRF, and how do you stop it?**
+Another website could try to send a form to our app with my login. Django gives the browser a secret token. React sends it
+with every change. Another website cannot read it, so its request is refused.
+
+**3. Why does the browser test need the built pages?**
+It tests what the client gets: the built React files, served by Django.
+
+**4. What is not perfect yet?**
+There is no limit for wrong logins and no "forgot password" page. On the free plan, the first visitor waits about a minute.
+
+**5. How do you add a new cleaning rule?**
+Change one function in `cleaning.py` and add an example in `test_cleaning.py`. Preview, import and Needs Review all use
+the same function.
