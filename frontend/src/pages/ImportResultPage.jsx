@@ -1,43 +1,62 @@
 import { useState } from "react";
 import { useOutletContext, useParams } from "react-router";
 
-import Alert from "../components/Alert.jsx";
 import { ButtonLink } from "../components/Button.jsx";
 import CountCard, { CountCards } from "../components/CountCard.jsx";
 import DownloadButton from "../components/DownloadButton.jsx";
 import Icon from "../components/Icon.jsx";
 import Loaded from "../components/Loaded.jsx";
 import PageBody from "../components/PageBody.jsx";
+import { CardPlaceholder } from "../components/Placeholder.jsx";
+import RequestError from "../components/RequestError.jsx";
 import useLoad from "../useLoad.js";
+import NotFoundPage from "./NotFoundPage.jsx";
 
 export default function ImportResultPage() {
   const { importId } = useParams();
   const load = useLoad(`imports/${importId}/`);
+  if (load.problem?.status === 404) return <NotFoundPage />;
   return (
     <PageBody width="max-w-4xl">
-      <Loaded load={load}>{(result) => <Result result={result} />}</Loaded>
-    </PageBody>
-  );
-}
-
-function Result({ result }) {
-  const { openWork } = useOutletContext();
-  const [error, setError] = useState("");
-  const counted = result.imported + result.skipped + result.conflicts + result.rejected;
-
-  return (
-    <>
       <header className="flex flex-col gap-xs">
         <title>Import complete — Invoice Rescue</title>
         <div className="flex items-center gap-sm">
           <Icon name="check_circle" className="text-headline-lg text-valid" />
           <h1 className="text-headline-lg">Import complete</h1>
         </div>
-        <p className="text-body-md text-on-surface-variant tabular-nums">
-          {counted} of {result.total_rows} rows accounted for.
+        {/* The empty line keeps its height, so nothing jumps when the numbers arrive. */}
+        <p className="min-h-5 text-body-md text-on-surface-variant tabular-nums">
+          {load.data && `${countRows(load.data)} of ${load.data.total_rows} rows accounted for.`}
         </p>
       </header>
+      <Loaded load={load} placeholder={<ResultPlaceholder />}>
+        {(result) => <Result result={result} />}
+      </Loaded>
+    </PageBody>
+  );
+}
 
+function countRows(result) {
+  return result.imported + result.skipped + result.conflicts + result.rejected;
+}
+
+function ResultPlaceholder() {
+  return (
+    <div className="grid grid-cols-2 items-stretch gap-lg lg:grid-cols-4">
+      <CardPlaceholder />
+      <CardPlaceholder />
+      <CardPlaceholder />
+      <CardPlaceholder />
+    </div>
+  );
+}
+
+function Result({ result }) {
+  const { openWork } = useOutletContext();
+  const [failed, setFailed] = useState(null); // the properties for <RequestError>
+
+  return (
+    <>
       <CountCards label="Import result counts">
         <CountCard badge="Valid" count={result.imported} text="imported" />
         <CountCard
@@ -54,7 +73,7 @@ function Result({ result }) {
         className="flex flex-wrap items-center gap-md border-t border-outline-variant pt-md"
       >
         {result.rejected > 0 && (
-          <DownloadButton look="secondary" path={`imports/${result.id}/errors/`} onError={setError}>
+          <DownloadButton look="secondary" path={`imports/${result.id}/errors/`} onError={setFailed}>
             Download error report
           </DownloadButton>
         )}
@@ -70,7 +89,7 @@ function Result({ result }) {
         )}
         <ButtonLink to="/invoices">View invoices</ButtonLink>
       </section>
-      {error && <Alert kind="error">{error}</Alert>}
+      <RequestError {...failed} />
     </>
   );
 }

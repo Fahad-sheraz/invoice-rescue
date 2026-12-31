@@ -1,15 +1,17 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 
-import Alert from "../components/Alert.jsx";
 import DataTable from "../components/DataTable.jsx";
 import DownloadButton from "../components/DownloadButton.jsx";
 import EmptyNote from "../components/EmptyNote.jsx";
 import Loaded from "../components/Loaded.jsx";
 import PageBody from "../components/PageBody.jsx";
 import Pagination from "../components/Pagination.jsx";
+import { TablePlaceholder } from "../components/Placeholder.jsx";
+import RequestError from "../components/RequestError.jsx";
 import Tabs from "../components/Tabs.jsx";
 import useLoad from "../useLoad.js";
+import usePageNumber from "../usePageNumber.js";
 
 const TABS = [
   { value: "imports", label: "Imports" },
@@ -29,7 +31,7 @@ const CHANGE_COLUMNS = [
 export default function HistoryPage() {
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") === "changes" ? "changes" : "imports";
-  const [error, setError] = useState("");
+  const [failed, setFailed] = useState(null); // the properties for <RequestError>
 
   function importColumns() {
     return [
@@ -48,7 +50,7 @@ export default function HistoryPage() {
   function errorReport(row) {
     if (row.rejected === 0) return <span className="text-body-sm text-on-surface-variant">No errors</span>;
     return (
-      <DownloadButton asLink path={`imports/${row.id}/errors/`} onError={setError}>
+      <DownloadButton asLink path={`imports/${row.id}/errors/`} onError={setFailed}>
         Download
       </DownloadButton>
     );
@@ -61,7 +63,7 @@ export default function HistoryPage() {
         <h1 className="text-headline-lg">History</h1>
         <Tabs label="History sections" tabs={TABS} current={tab} onChange={(value) => setParams({ tab: value })} />
       </header>
-      {error && <Alert kind="error">{error}</Alert>}
+      <RequestError {...failed} />
 
       {/* The key makes React start fresh for the other tab, so old rows never show in the wrong table. */}
       {tab === "imports" ? (
@@ -74,10 +76,10 @@ export default function HistoryPage() {
 }
 
 function HistoryTable({ path, columns, empty }) {
-  const [page, setPage] = useState(1);
+  const [page, setPage] = usePageNumber();
   const load = useLoad(`${path}?page=${page}`);
   return (
-    <Loaded load={load}>
+    <Loaded load={load} placeholder={<TablePlaceholder columns={columns} />}>
       {(list) =>
         list.rows.length === 0 ? (
           <EmptyNote>{empty}</EmptyNote>

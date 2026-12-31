@@ -1,7 +1,6 @@
 import { useCallback, useState } from "react";
 import { useSearchParams } from "react-router";
 
-import Alert from "../components/Alert.jsx";
 import DataTable from "../components/DataTable.jsx";
 import DownloadButton from "../components/DownloadButton.jsx";
 import EmptyNote from "../components/EmptyNote.jsx";
@@ -10,6 +9,8 @@ import Money from "../components/Money.jsx";
 import PageBody from "../components/PageBody.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import Pagination from "../components/Pagination.jsx";
+import { GreyBox, TablePlaceholder } from "../components/Placeholder.jsx";
+import RequestError from "../components/RequestError.jsx";
 import SearchBox from "../components/SearchBox.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { formatDate } from "../format.js";
@@ -48,7 +49,7 @@ export default function InvoicesPage() {
   // and also the Back button, a page refresh and a bookmark.
   const [params, setParams] = useSearchParams();
   const load = useLoad(`invoices/?${params}`);
-  const [error, setError] = useState("");
+  const [failed, setFailed] = useState(null); // the properties for <RequestError>
   const choices = load.data?.choices ?? { methods: [], months: [] };
 
   const change = useCallback(
@@ -72,11 +73,11 @@ export default function InvoicesPage() {
   return (
     <PageBody width="max-w-6xl" gap="gap-lg">
       <PageHeader title="Invoices" align="items-center">
-        <DownloadButton path={`invoices/export/?${params}`} disabled={!load.data?.count} onError={setError}>
+        <DownloadButton path={`invoices/export/?${params}`} disabled={!load.data?.count} onError={setFailed}>
           Export clean CSV
         </DownloadButton>
       </PageHeader>
-      {error && <Alert kind="error">{error}</Alert>}
+      <RequestError {...failed} />
 
       <section aria-label="Search and filters" className="flex flex-wrap items-center gap-md">
         <SearchBox
@@ -93,7 +94,7 @@ export default function InvoicesPage() {
         <FilterSelect label="Month" choices={choices.months} {...filterProps("month")} />
       </section>
 
-      <Loaded load={load}>
+      <Loaded load={load} placeholder={<ListPlaceholder />}>
         {(list) => (
           <div aria-busy={load.isLoading} className={`flex flex-col gap-lg ${load.isLoading ? "opacity-60" : ""}`}>
             <div className="flex items-center justify-between gap-md rounded-md border border-outline-variant bg-surface-container-low px-lg py-sm">
@@ -120,6 +121,17 @@ export default function InvoicesPage() {
         )}
       </Loaded>
     </PageBody>
+  );
+}
+
+function ListPlaceholder() {
+  return (
+    <div className="flex flex-col gap-lg">
+      <div className="rounded-md border border-outline-variant bg-surface-container-low px-lg py-sm">
+        <GreyBox className="w-64" />
+      </div>
+      <TablePlaceholder columns={COLUMNS} />
+    </div>
   );
 }
 
