@@ -24,8 +24,9 @@
 | 3:20 | **Needs Review**. For INV-1005 type `0300-123`, then **Save fix**. | "The same rules as in the import. This phone is too short, so it is not saved." |
 | 3:40 | Type `0307-1231234`, **Save fix**. | "Now it is saved, and it leaves the list." |
 | 3:55 | **Dashboard** again: net is now **Rs 19,550.50**. | "500 more, because the new amount is 2,500 and not 2,000." |
-| 4:10 | **History** → **Imports**, then **Changes**. | "Every import and every change, with the old value, the new value, who and when." |
-| 4:35 | Show the window with the tests. | "The tests check every rule and all these numbers, also in a real browser." |
+| 4:05 | **Invoices** → **Export clean CSV**. Open the file. | "The clean file: 13 rows, one format for dates, phones and amounts." |
+| 4:25 | **History** → **Imports**, then **Changes**. | "Every import and every change, with the old value, the new value, who and when." |
+| 4:45 | Show the window with the tests. | "The tests check every rule and all these numbers, also in a real browser." |
 
 **If something goes wrong:** the folder `docs/screenshots/` has a picture of every step.
 

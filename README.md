@@ -53,6 +53,34 @@ Made with React (Vite, Tailwind CSS), Django with Django REST Framework, and Pos
 | `build.sh`, `render.yaml` | tell Render how to build and start the app |
 | `.env.example` | an example of the settings. Your own `.env` is never in Git. |
 
+## Business rules
+
+Every row is checked from top to bottom. A valid row higher up in the file counts as "already there". The rules are in
+`backend/invoices/services/classify.py`.
+
+| Result | When | What happens |
+|---|---|---|
+| **Rejected** | A value is missing or wrong: no invoice number, a date that does not exist, a wrong email, a wrong phone, an unclear amount | It is not imported. The other rows continue. The error report has the row number, the original data and the reason. |
+| **Valid** | The row is correct and the invoice number is new | It is imported, with a warning if needed. |
+| **Duplicate** | The invoice number exists and all details are the same as a version we already know | It is skipped. |
+| **Conflict** | The invoice number exists, but any detail is different (not only the amount) | Nothing is overwritten. The old version stays until the admin chooses "Keep old" or "Use new". |
+
+**Needs Review:** an invoice with a missing phone or an amount of 0 is imported, and also listed in Needs Review. The admin
+fixes it there. Every fix and every conflict decision is written to the History.
+
+**Known versions:** the app remembers the imported version, the version after a fix, and both versions of a decided
+conflict. So an old file never creates the same conflict twice.
+
+**Money:** net collected = paid minus refunds. Pending is shown alone. Cancelled is saved but not counted.
+
+### Where duplicates are stopped
+
+1. `classify.py` finds them before saving.
+2. `saved_data.py` takes a PostgreSQL lock, so two imports at the same moment cannot mix.
+3. **The database is the last safety net** (`models.py`): `invoice_no` is `UNIQUE`, so PostgreSQL refuses a second invoice
+   with the same number, even if our Python code has a mistake. A known version (`each_version_only_once`), an open
+   conflict (`each_open_conflict_only_once`) and a customer's phone are also unique.
+
 ## Start the app on your computer
 
 You need Python 3.12, Node.js 22, Git and PostgreSQL. The commands are for Windows PowerShell, in the project folder.
@@ -123,6 +151,7 @@ cd backend
 ..\.venv\Scripts\python -m pytest
 ```
 
+- Only the delivery proof, one test for each point: `pytest invoices/tests/test_delivery_proof.py -v`
 - Only the fast tests: `pytest --ignore=invoices/tests/browser`
 - New screenshots: `pytest --save-screenshots`
 
@@ -220,5 +249,14 @@ one minute to wake up. Supabase pauses a project after about 7 quiet days. You c
 - A list without a status filter shows the net total, because pending and cancelled money is not collected.
 - The error report has only rejected rows. Conflicts are decided in the app.
 
-**Not included:** more kinds of users, a "forgot password" page, and a limit for wrong logins. Choose a long password
-for the live admin.
+## Known limitations
+
+- There is only one kind of user (admin). There is no "forgot password" page and **no limit for wrong logins**, so choose
+  a long password for the live admin.
+- Only CSV files, not `.xlsx`. The limit is 5 MB and 10,000 rows.
+- A rejected row cannot be fixed in the app. Correct it in the file and import the file again.
+- A saved invoice can only be changed through Needs Review or Conflicts. There is no page to edit or delete an invoice.
+- If a file goes back to an older version that was already decided, it is skipped as a duplicate and not shown as a new
+  conflict. For example: INV-1002 was changed to 2,500, and a later file says 2,000 again.
+- It is a desktop design, tested only in Chromium. In a narrow window the Needs Review form covers the list.
+- The free plans of Render and Supabase can sleep, so the first page can be slow.
