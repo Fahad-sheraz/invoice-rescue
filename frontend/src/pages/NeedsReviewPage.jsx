@@ -9,10 +9,13 @@ import EmptyNote from "../components/EmptyNote.jsx";
 import Field from "../components/Field.jsx";
 import Loaded from "../components/Loaded.jsx";
 import Pagination from "../components/Pagination.jsx";
+import { TablePlaceholder } from "../components/Placeholder.jsx";
+import RequestError from "../components/RequestError.jsx";
 import SidePanel from "../components/SidePanel.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { plural } from "../format.js";
 import useLoad from "../useLoad.js";
+import usePageNumber from "../usePageNumber.js";
 
 function describeProblems(invoice) {
   const problems = [];
@@ -23,7 +26,7 @@ function describeProblems(invoice) {
 
 export default function NeedsReviewPage() {
   const { reloadOpenWork } = useOutletContext();
-  const [page, setPage] = useState(1);
+  const [page, setPage] = usePageNumber();
   const load = useLoad(`needs-review/?page=${page}`);
   const [message, setMessage] = useState("");
   const [selectedId, setSelectedId] = useState(null);
@@ -75,7 +78,7 @@ export default function NeedsReviewPage() {
         </header>
         {message && <Alert kind="success">{message}</Alert>}
 
-        <Loaded load={load}>
+        <Loaded load={load} placeholder={<TablePlaceholder columns={columns} />}>
           {(list) =>
             list.rows.length === 0 ? (
               <EmptyNote>Nothing needs a review.</EmptyNote>
@@ -124,20 +127,20 @@ function FixPanel({ invoice, onSaved, onCancel }) {
   const [reallyZero, setReallyZero] = useState(false);
   const [note, setNote] = useState("");
   const [errors, setErrors] = useState({}); // field name -> message
-  const [error, setError] = useState("");
+  const [problem, setProblem] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
 
   async function save(event) {
     event.preventDefault();
     setIsSaving(true);
     setErrors({});
-    setError("");
+    setProblem(null);
     try {
       await postJson(`invoices/${invoice.id}/fix/`, { phone, amount, really_zero: reallyZero, note });
       onSaved(); // the button stays disabled until the new list is there
-    } catch (problem) {
-      if (problem.data?.errors) setErrors(problem.data.errors);
-      else setError(problem.message);
+    } catch (newProblem) {
+      if (newProblem.data.errors) setErrors(newProblem.data.errors);
+      else setProblem(newProblem);
       setIsSaving(false);
     }
   }
@@ -155,11 +158,7 @@ function FixPanel({ invoice, onSaved, onCancel }) {
 
       {/* noValidate: Django checks the values, with the same rules as an import. */}
       <form className="flex flex-col gap-lg" onSubmit={save} noValidate>
-        {error && (
-          <Alert kind="error" small>
-            {error}
-          </Alert>
-        )}
+        <RequestError problem={problem} onRetry={save} small />
         {invoice.phone_is_missing && (
           <Field
             id="phone"

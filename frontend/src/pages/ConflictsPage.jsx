@@ -9,9 +9,12 @@ import EmptyNote from "../components/EmptyNote.jsx";
 import Loaded from "../components/Loaded.jsx";
 import PageBody from "../components/PageBody.jsx";
 import Pagination from "../components/Pagination.jsx";
+import { GreyBox, TablePlaceholder } from "../components/Placeholder.jsx";
+import RequestError from "../components/RequestError.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import Tabs from "../components/Tabs.jsx";
 import useLoad from "../useLoad.js";
+import usePageNumber from "../usePageNumber.js";
 
 // These are always shown. The other details are only shown if they are different.
 const ALWAYS_SHOWN = ["amount", "invoice_date", "payment_method", "status"];
@@ -27,20 +30,22 @@ export default function ConflictsPage() {
 
 function ConflictList({ tab, onChangeTab }) {
   const { reloadOpenWork } = useOutletContext();
-  const [page, setPage] = useState(1);
+  const [page, setPage] = usePageNumber();
   const load = useLoad(`conflicts/?tab=${tab}&page=${page}`);
-  const [message, setMessage] = useState(null); // { kind, text }
+  const [message, setMessage] = useState("");
+  const [failed, setFailed] = useState(null); // the properties for <RequestError>
   const [isSaving, setIsSaving] = useState(false);
 
   async function decide(conflict, decision) {
     setIsSaving(true);
-    setMessage(null);
+    setMessage("");
+    setFailed(null);
     try {
       await postJson(`conflicts/${conflict.id}/decision/`, { decision });
       const what = decision === "keep_old" ? "The old version stays" : "The new version is saved";
-      setMessage({ kind: "success", text: `${conflict.invoice_no}: ${what}. You can see this in History.` });
+      setMessage(`${conflict.invoice_no}: ${what}. You can see this in History.`);
     } catch (problem) {
-      setMessage({ kind: "error", text: problem.message });
+      setFailed({ problem, onRetry: () => decide(conflict, decision) });
     }
     setIsSaving(false);
     load.reload();
@@ -59,9 +64,13 @@ function ConflictList({ tab, onChangeTab }) {
         <h1 className="text-headline-lg">Conflicts</h1>
         <Tabs label="Conflict status" tabs={tabs} current={tab} onChange={onChangeTab} />
       </header>
-      {message && <Alert kind={message.kind}>{message.text}</Alert>}
+      {message && <Alert kind="success">{message}</Alert>}
+      <RequestError {...failed} />
 
-      <Loaded load={load}>
+      <Loaded
+        load={load}
+        placeholder={tab === "open" ? <ConflictPlaceholder /> : <TablePlaceholder columns={RESOLVED_COLUMNS} />}
+      >
         {(list) => (
           <>
             {list.rows.length === 0 && (
@@ -84,6 +93,31 @@ function ConflictList({ tab, onChangeTab }) {
         )}
       </Loaded>
     </PageBody>
+  );
+}
+
+// The same frame as a conflict: two versions next to each other.
+function ConflictPlaceholder() {
+  return (
+    <div className="flex flex-col gap-lg rounded-md border border-outline-variant bg-surface p-xl">
+      <GreyBox className="w-64" />
+      <div className="grid grid-cols-1 items-stretch gap-lg md:grid-cols-2">
+        <VersionPlaceholder />
+        <VersionPlaceholder />
+      </div>
+      <GreyBox className="w-48" />
+    </div>
+  );
+}
+
+function VersionPlaceholder() {
+  return (
+    <div className="flex flex-col gap-md rounded-md border border-outline-variant bg-surface-container-low p-lg">
+      <GreyBox className="w-20" />
+      <GreyBox className="h-6 w-full" />
+      <GreyBox className="w-full" />
+      <GreyBox className="w-full" />
+    </div>
   );
 }
 
