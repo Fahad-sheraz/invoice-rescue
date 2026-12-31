@@ -13,8 +13,8 @@ import { GreyBox, TablePlaceholder } from "../components/Placeholder.jsx";
 import RequestError from "../components/RequestError.jsx";
 import SearchBox from "../components/SearchBox.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
-import { formatDate } from "../format.js";
-import useLoad from "../useLoad.js";
+import { formatDate } from "../utils/format.js";
+import useLoad from "../hooks/useLoad.js";
 
 const STATUSES = [
   { value: "paid", name: "Status: Paid" },

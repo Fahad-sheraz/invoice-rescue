@@ -1,4 +1,4 @@
-import useIsSlow from "../useIsSlow.js";
+import useIsSlow from "../hooks/useIsSlow.js";
 import RequestError from "./RequestError.jsx";
 
 // Shows grey boxes or an error, and the page content as soon as the data is there.

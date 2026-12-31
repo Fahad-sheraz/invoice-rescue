@@ -7,8 +7,8 @@ import Money from "../components/Money.jsx";
 import PageBody from "../components/PageBody.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import { CardPlaceholder, GreyBox, TablePlaceholder } from "../components/Placeholder.jsx";
-import { formatMoney, plural } from "../format.js";
-import useLoad from "../useLoad.js";
+import { formatMoney, plural } from "../utils/format.js";
+import useLoad from "../hooks/useLoad.js";
 
 const CARDS = "grid grid-cols-1 items-stretch gap-lg lg:grid-cols-4";
 

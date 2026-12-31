@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { getJson } from "./api.js";
+import { getJson } from "../utils/api.js";
 
 // Loads data from the API when a page opens, and again when the address changes or after reload().
 // refreshKey is optional: when this value changes, the data is loaded again too.

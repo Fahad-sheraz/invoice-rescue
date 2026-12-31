@@ -9,7 +9,7 @@ import Loaded from "../components/Loaded.jsx";
 import PageBody from "../components/PageBody.jsx";
 import { CardPlaceholder } from "../components/Placeholder.jsx";
 import RequestError from "../components/RequestError.jsx";
-import useLoad from "../useLoad.js";
+import useLoad from "../hooks/useLoad.js";
 import NotFoundPage from "./NotFoundPage.jsx";
 
 export default function ImportResultPage() {

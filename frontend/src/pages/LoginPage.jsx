@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { postJson } from "../api.js";
+import { postJson } from "../utils/api.js";
 import Button from "../components/Button.jsx";
 import Field from "../components/Field.jsx";
 import Icon from "../components/Icon.jsx";

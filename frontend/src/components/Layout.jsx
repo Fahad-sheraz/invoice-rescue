@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router";
 
-import useLoad from "../useLoad.js";
+import useLoad from "../hooks/useLoad.js";
 import RequestError from "./RequestError.jsx";
 import Sidebar from "./Sidebar.jsx";
 

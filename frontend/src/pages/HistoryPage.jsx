@@ -10,8 +10,8 @@ import Pagination from "../components/Pagination.jsx";
 import { TablePlaceholder } from "../components/Placeholder.jsx";
 import RequestError from "../components/RequestError.jsx";
 import Tabs from "../components/Tabs.jsx";
-import useLoad from "../useLoad.js";
-import usePageNumber from "../usePageNumber.js";
+import useLoad from "../hooks/useLoad.js";
+import usePageNumber from "../hooks/usePageNumber.js";
 
 const TABS = [
   { value: "imports", label: "Imports" },

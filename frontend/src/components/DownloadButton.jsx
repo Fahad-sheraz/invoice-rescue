@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { downloadFile } from "../api.js";
+import { downloadFile } from "../utils/api.js";
 import Button from "./Button.jsx";
 
 const LINK_LOOK = "text-label-md text-primary hover:underline disabled:opacity-50";
