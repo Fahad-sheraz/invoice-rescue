@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
-import { Navigate, Route, Routes } from "react-router";
+import { startTransition, useCallback, useEffect, useState } from "react";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 
-import { LOGGED_OUT, getJson, postJson } from "./api.js";
-import Alert from "./components/Alert.jsx";
+import { LOGGED_OUT, postJson } from "./api.js";
 import Layout from "./components/Layout.jsx";
+import { loginAddress, pageAfterLogin } from "./loginAddress.js";
 import ConflictsPage from "./pages/ConflictsPage.jsx";
-import DashboardPage from "./pages/DashboardPage.jsx";
+import DashboardPage, { StartPage } from "./pages/DashboardPage.jsx";
 import HistoryPage from "./pages/HistoryPage.jsx";
 import ImportPage from "./pages/ImportPage.jsx";
 import ImportPreviewPage from "./pages/ImportPreviewPage.jsx";
@@ -13,48 +13,77 @@ import ImportResultPage from "./pages/ImportResultPage.jsx";
 import InvoicesPage from "./pages/InvoicesPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import NeedsReviewPage from "./pages/NeedsReviewPage.jsx";
+import NotFoundPage from "./pages/NotFoundPage.jsx";
+import useLoad from "./useLoad.js";
+
+// The browser remembers only "I was logged in", no name and no secret. So after a refresh the right
+// page is there at once, and we do not wait for Django. Django still checks the login for all data.
+const WAS_LOGGED_IN = "was-logged-in";
 
 export default function App() {
-  const [username, setUsername] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
+  // "yes", "no", or "probably": it was "yes" last time, and Django has not answered yet.
+  const [login, setLogin] = useState(localStorage.getItem(WAS_LOGGED_IN) ? "probably" : "no");
+  const [logoutProblem, setLogoutProblem] = useState(null);
+  const check = useLoad("login/");
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const changeLogin = useCallback((isLoggedIn) => {
+    if (isLoggedIn) localStorage.setItem(WAS_LOGGED_IN, "yes");
+    else localStorage.removeItem(WAS_LOGGED_IN);
+    setLogin(isLoggedIn ? "yes" : "no");
+  }, []);
 
   useEffect(() => {
-    getJson("login/")
-      .then((data) => setUsername(data.username))
-      .catch((problem) => setError(problem.message))
-      .finally(() => setIsLoading(false));
-  }, []);
+    if (check.data) changeLogin(Boolean(check.data.username));
+  }, [check.data, changeLogin]);
 
   useEffect(() => {
     // api.js sends this message when Django says that the login is over.
-    const showLogin = () => setUsername(null);
-    window.addEventListener(LOGGED_OUT, showLogin);
-    return () => window.removeEventListener(LOGGED_OUT, showLogin);
-  }, []);
+    const loginIsOver = () => changeLogin(false);
+    window.addEventListener(LOGGED_OUT, loginIsOver);
+    return () => window.removeEventListener(LOGGED_OUT, loginIsOver);
+  }, [changeLogin]);
+
+  function afterLogin() {
+    changeLogin(true);
+    check.reload(); // an older answer, from before the login, is now ignored
+  }
 
   async function logOut() {
+    setLogoutProblem(null);
     try {
       await postJson("logout/");
-      setUsername(null);
     } catch (problem) {
-      setError(problem.message);
+      // 401 means that the login was already over. That is what we want.
+      if (problem.status !== 401) {
+        setLogoutProblem(problem);
+        return;
+      }
     }
+    // Both changes must happen together. Otherwise the page that we leave asks for a login first.
+    startTransition(() => {
+      changeLogin(false);
+      navigate("/login");
+    });
   }
 
-  if (isLoading) return <p className="p-xl text-body-md text-on-surface-variant">Loading…</p>;
-  if (error) {
-    return (
-      <div className="p-xl">
-        <Alert kind="error">{error} Then refresh this page.</Alert>
-      </div>
-    );
-  }
-  if (!username) return <LoginPage onLogin={setUsername} />;
-
+  const layout = <Layout onLogout={logOut} logoutProblem={logoutProblem} />;
   return (
     <Routes>
-      <Route element={<Layout onLogout={logOut} />}>
+      <Route
+        path="/login"
+        element={
+          login === "yes" ? (
+            <Navigate to={pageAfterLogin(location.search)} replace />
+          ) : (
+            <LoginPage onLogin={afterLogin} />
+          )
+        }
+      />
+      {/* Every other page needs a login. */}
+      <Route element={login === "no" ? <Navigate to={loginAddress(location)} replace /> : layout}>
+        <Route path="/" element={login === "yes" ? <Navigate to="/dashboard" replace /> : <StartPage check={check} />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/import" element={<ImportPage />} />
         <Route path="/import/preview" element={<ImportPreviewPage />} />
@@ -63,7 +92,7 @@ export default function App() {
         <Route path="/needs-review" element={<NeedsReviewPage />} />
         <Route path="/invoices" element={<InvoicesPage />} />
         <Route path="/history" element={<HistoryPage />} />
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );

@@ -6,16 +6,47 @@ import Loaded from "../components/Loaded.jsx";
 import Money from "../components/Money.jsx";
 import PageBody from "../components/PageBody.jsx";
 import PageHeader from "../components/PageHeader.jsx";
+import { CardPlaceholder, GreyBox, TablePlaceholder } from "../components/Placeholder.jsx";
 import { formatMoney, plural } from "../format.js";
 import useLoad from "../useLoad.js";
 
+const CARDS = "grid grid-cols-1 items-stretch gap-lg lg:grid-cols-4";
+
 export default function DashboardPage() {
   const load = useLoad("dashboard/");
+  return <Dashboard load={load}>{(totals) => <Totals totals={totals} />}</Dashboard>;
+}
+
+// The address "/". It looks like the dashboard that is still loading, until we know if the admin is logged in.
+// Then App.jsx opens the dashboard or the login page.
+export function StartPage({ check }) {
+  return <Dashboard load={check}>{() => null}</Dashboard>;
+}
+
+function Dashboard({ load, children }) {
   return (
     <PageBody>
       <PageHeader title="Dashboard" />
-      <Loaded load={load}>{(totals) => <Totals totals={totals} />}</Loaded>
+      <Loaded load={load} placeholder={<DashboardPlaceholder />}>
+        {children}
+      </Loaded>
     </PageBody>
+  );
+}
+
+function DashboardPlaceholder() {
+  return (
+    <div className="flex flex-col gap-xl">
+      <div className={CARDS}>
+        <CardPlaceholder />
+        <CardPlaceholder />
+        <CardPlaceholder />
+        <CardPlaceholder />
+      </div>
+      <GreyBox className="w-64" />
+      <TablePlaceholder columns={netColumns("Method")} />
+      <TablePlaceholder columns={netColumns("Month")} />
+    </div>
   );
 }
 
@@ -23,7 +54,7 @@ function Totals({ totals }) {
   const isEmpty = totals.net.count + totals.pending.count + totals.cancelled.count === 0;
   return (
     <>
-      <section aria-label="Financial summary" className="grid grid-cols-1 items-stretch gap-lg lg:grid-cols-4">
+      <section aria-label="Financial summary" className={CARDS}>
         <TotalCard title="Net collected" total={totals.net} filters={{ status: "net" }} isMain />
         <TotalCard title="Total paid" total={totals.paid} filters={{ status: "paid" }} />
         <TotalCard title="Refunds" total={totals.refunded} filters={{ status: "refunded" }} />
@@ -101,8 +132,9 @@ function TotalCard({ title, total, filters, isMain = false }) {
   );
 }
 
-function NetTable({ title, firstColumn, rows, name, filters }) {
-  const columns = [
+// name and filters are functions: (row) => ...
+function netColumns(firstColumn, name, filters) {
+  return [
     { label: firstColumn, cell: name },
     { label: "Net amount", style: "amount", right: true, cell: (row) => <Money amount={row.amount} /> },
     {
@@ -112,13 +144,16 @@ function NetTable({ title, firstColumn, rows, name, filters }) {
       cell: (row) => <ViewInvoices filters={filters(row)} about={name(row)} />,
     },
   ];
+}
+
+function NetTable({ title, firstColumn, rows, name, filters }) {
   return (
     <section aria-label={title} className="flex flex-col gap-sm">
       <h2 className="text-title-md">{title}</h2>
       {rows.length === 0 ? (
         <EmptyNote>There are no paid or refunded invoices yet.</EmptyNote>
       ) : (
-        <DataTable columns={columns} rows={rows} rowKey={name} />
+        <DataTable columns={netColumns(firstColumn, name, filters)} rows={rows} rowKey={name} />
       )}
     </section>
   );

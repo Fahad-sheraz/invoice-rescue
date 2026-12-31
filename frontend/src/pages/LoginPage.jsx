@@ -1,26 +1,26 @@
 import { useState } from "react";
 
 import { postJson } from "../api.js";
-import Alert from "../components/Alert.jsx";
 import Button from "../components/Button.jsx";
 import Field from "../components/Field.jsx";
 import Icon from "../components/Icon.jsx";
+import RequestError from "../components/RequestError.jsx";
 
 export default function LoginPage({ onLogin }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [problem, setProblem] = useState(null);
   const [isSending, setIsSending] = useState(false);
 
   async function logIn(event) {
     event.preventDefault(); // the browser would load the page again
     setIsSending(true);
-    setError("");
+    setProblem(null);
     try {
       const data = await postJson("login/", { username, password });
       onLogin(data.username);
-    } catch (problem) {
-      setError(problem.message);
+    } catch (newProblem) {
+      setProblem(newProblem);
       setIsSending(false);
     }
   }
@@ -37,11 +37,7 @@ export default function LoginPage({ onLogin }) {
           <h1 className="text-headline-md">Invoice Rescue</h1>
         </header>
 
-        {error && (
-          <Alert kind="error" small>
-            {error}
-          </Alert>
-        )}
+        <RequestError problem={problem} onRetry={logIn} small />
 
         <form className="flex flex-col gap-lg" onSubmit={logIn}>
           <Field
