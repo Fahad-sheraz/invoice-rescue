@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { startTransition, useState } from "react";
 import { Navigate, useNavigate, useOutletContext } from "react-router";
 
 import { postJson } from "../api.js";
@@ -9,6 +9,7 @@ import DataTable from "../components/DataTable.jsx";
 import Icon from "../components/Icon.jsx";
 import PageBody from "../components/PageBody.jsx";
 import PageHeader from "../components/PageHeader.jsx";
+import RequestError from "../components/RequestError.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { formatDate, formatMoney, plural } from "../format.js";
 
@@ -35,20 +36,24 @@ export default function ImportPreviewPage() {
   const { upload, setUpload } = useOutletContext();
   const navigate = useNavigate();
   const [isSaving, setIsSaving] = useState(false);
-  const [error, setError] = useState("");
+  const [problem, setProblem] = useState(null);
 
   // After a page refresh the browser has forgotten the file, so we ask for it again.
-  if (!upload) return <Navigate to="/import" replace />;
+  if (!upload) return <Navigate to="/import" replace state={{ isPreviewClosed: true }} />;
   const { preview, message } = upload;
 
-  function cancel() {
-    setUpload(null);
-    navigate("/import");
+  // Forget the file and open another page. Both must happen together.
+  // Otherwise this page is shown once more without a file, and sends the admin to Import.
+  function leave(address, options) {
+    startTransition(() => {
+      setUpload(null);
+      navigate(address, options);
+    });
   }
 
   async function saveImport() {
     setIsSaving(true);
-    setError("");
+    setProblem(null);
     try {
       // We send the file again, with the counts that the admin sees now. Django checks both.
       const form = new FormData();
@@ -56,14 +61,14 @@ export default function ImportPreviewPage() {
       Object.entries(preview.counts).forEach(([name, count]) => form.append(name, count));
       const saved = await postJson("imports/", form);
       // replace: the Back button must not open this preview again
-      navigate(`/import/result/${saved.id}`, { replace: true });
-    } catch (problem) {
+      leave(`/import/result/${saved.id}`, { replace: true });
+    } catch (newProblem) {
       setIsSaving(false);
-      if (problem.data?.preview) {
-        setUpload({ ...upload, preview: problem.data.preview, message: problem.message });
+      if (newProblem.data.preview) {
+        setUpload({ ...upload, preview: newProblem.data.preview, message: newProblem.message });
         window.scrollTo(0, 0);
       } else {
-        setError(problem.message);
+        setProblem(newProblem);
       }
     }
   }
@@ -109,12 +114,18 @@ export default function ImportPreviewPage() {
         </section>
 
         <ValidRows rows={preview.valid_rows} />
-        {error && <Alert kind="error">{error}</Alert>}
+        {problem?.canTryAgain && (
+          // Without an answer we cannot know if Django was faster than the problem.
+          <Alert>
+            It is possible that this import is already saved. You can safely try again: no invoice is imported twice.
+          </Alert>
+        )}
+        <RequestError problem={problem} onRetry={saveImport} />
       </PageBody>
 
       <footer className="mt-auto border-t border-outline-variant bg-surface">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-md px-2xl py-lg">
-          <Button look="secondary" disabled={isSaving} onClick={cancel}>
+          <Button look="secondary" disabled={isSaving} onClick={() => leave("/import")}>
             Cancel
           </Button>
           <Button disabled={isSaving} onClick={saveImport}>

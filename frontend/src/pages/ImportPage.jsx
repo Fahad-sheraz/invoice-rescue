@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useNavigate, useOutletContext } from "react-router";
+import { useLocation, useNavigate, useOutletContext } from "react-router";
 
 import { postJson } from "../api.js";
 import Alert from "../components/Alert.jsx";
@@ -7,20 +7,24 @@ import Button from "../components/Button.jsx";
 import Icon from "../components/Icon.jsx";
 import PageBody from "../components/PageBody.jsx";
 import PageHeader from "../components/PageHeader.jsx";
+import RequestError from "../components/RequestError.jsx";
 
 const PREVIEW_FIRST = "You will see a preview first. Nothing is saved until you confirm.";
 
 export default function ImportPage() {
   const { setUpload } = useOutletContext();
   const navigate = useNavigate();
+  // ImportPreviewPage sends this note if it has no file to show, for example after a refresh.
+  const isPreviewClosed = Boolean(useLocation().state?.isPreviewClosed);
   const fileInput = useRef(null);
-  const [error, setError] = useState("");
+  const [failed, setFailed] = useState(null); // the properties for <RequestError>
   const [isChecking, setIsChecking] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
 
   async function checkFile(file) {
     if (!file || isChecking) return;
-    setError("");
+    setFailed(null);
+    if (isPreviewClosed) navigate("/import", { replace: true, state: null }); // the note did its job
     setIsChecking(true);
     try {
       const form = new FormData();
@@ -29,7 +33,7 @@ export default function ImportPage() {
       setUpload({ file, preview, message: "" });
       navigate("/import/preview");
     } catch (problem) {
-      setError(problem.message);
+      setFailed({ problem, onRetry: () => checkFile(file) });
       setIsChecking(false);
     }
   }
@@ -48,6 +52,12 @@ export default function ImportPage() {
   return (
     <PageBody width="max-w-4xl">
       <PageHeader title="Import invoices" text={PREVIEW_FIRST} />
+      {isPreviewClosed && (
+        <Alert>
+          The preview is closed, because the browser does not keep your file. Please choose the CSV file again to see a
+          new preview.
+        </Alert>
+      )}
 
       <section
         aria-label="Upload CSV file"
@@ -79,7 +89,7 @@ export default function ImportPage() {
         </Button>
       </section>
 
-      {error && <Alert kind="error">{error}</Alert>}
+      <RequestError {...failed} />
     </PageBody>
   );
 }
