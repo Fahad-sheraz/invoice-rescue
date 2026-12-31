@@ -5,9 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Invoice Rescue</title>
     <link rel="icon" href="/favicon.svg" />
+    <style>
+      /* A small circle in the middle of the page until React starts. A fast start (300 ms) shows nothing. */
+      .app-start {
+        position: fixed;
+        inset: 0;
+        width: 36px;
+        height: 36px;
+        margin: auto;
+        border: 3px solid #e2e8f0;
+        border-top-color: #166534;
+        border-radius: 50%;
+        opacity: 0;
+        animation: turn 0.8s linear infinite, show 0s 0.3s forwards;
+      }
+      @keyframes turn {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes show {
+        to {
+          opacity: 1;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- React replaces everything inside "root". -->
+    <div id="root"><div class="app-start" role="status" aria-label="Loading"></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
