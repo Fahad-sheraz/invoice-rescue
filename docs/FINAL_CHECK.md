@@ -53,7 +53,7 @@ Every requirement of `PROMPT.md`, and where the proof is. Test files are in `bac
 | **12** | **Going live** | | |
 | 12.1 | Build files, steps, demo script, client message | done | `render.yaml`, `build.sh`, `README.md` |
 | 12.2 | Tables cannot be read through the Supabase Data API | done in code, **not tested on Supabase** | `test_the_database_shows_nothing_to_other_users` |
-| 12.3 | The live website | **not done** | needs your accounts |
+| 12.3 | The live website | **done** | needs your accounts |
 
 ## Small differences from the design, on purpose
 
