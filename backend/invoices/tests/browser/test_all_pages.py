@@ -48,7 +48,7 @@ def test_import_and_import_again(app):
     assert app.counts("Import result counts") == [0, 14, 1, 5]
     app.save("import-again-result")
 
-    assert app.sidebar_number("Conflicts") == 1  # no second conflict
+    app.expect_sidebar_number("Conflicts", 1)  # no second conflict
     app.go_to("History")
     rows = page.locator("tbody tr")
     expect(rows).to_have_count(2)
@@ -148,7 +148,7 @@ def test_conflicts(app, button, decision, net):
 
     card.get_by_role("button", name=button).click()
     expect(page.get_by_text("There are no open conflicts.")).to_be_visible()
-    assert app.sidebar_number("Conflicts") == 0
+    app.expect_sidebar_number("Conflicts", 0)
     page.get_by_role("tab", name="Resolved (1)").click()
     expect(page.locator("tbody tr")).to_contain_text(["INV-1002"])
     expect(page.get_by_role("cell", name=decision)).to_be_visible()
@@ -171,7 +171,7 @@ def test_needs_review(app):
     panel.get_by_role("button", name="Save fix").click()
     expect(panel.get_by_role("alert")).to_have_text("Phone number too short")
     app.save("needs-review-wrong-phone")
-    assert app.sidebar_number("Needs Review") == 2  # nothing was saved
+    app.expect_sidebar_number("Needs Review", 2)  # nothing was saved
 
     panel.get_by_label("Phone").fill("0307-1231234")
     panel.get_by_label("Note").fill("Asked by phone")
@@ -186,7 +186,7 @@ def test_needs_review(app):
     panel.get_by_label("Amount", exact=True).fill("Rs 1,000")
     panel.get_by_role("button", name="Save fix").click()
     expect(page.get_by_text("Nothing needs a review.")).to_be_visible()
-    assert app.sidebar_number("Needs Review") == 0
+    app.expect_sidebar_number("Needs Review", 0)
     app.save("needs-review-empty")
 
     app.go_to("Dashboard")
@@ -291,7 +291,7 @@ def test_the_amount_is_really_zero(app):
     panel.get_by_label("Amount is really 0").check()
     panel.get_by_role("button", name="Save fix").click()
     expect(app.page.get_by_text("INV-1013 is saved.")).to_be_visible()
-    assert app.sidebar_number("Needs Review") == 1
+    app.expect_sidebar_number("Needs Review", 1)
 
 
 def test_page_numbers(screen, admin, password, api):

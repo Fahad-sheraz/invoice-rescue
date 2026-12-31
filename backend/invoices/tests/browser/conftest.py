@@ -1,4 +1,5 @@
 """Things that every browser test can use. A real browser (Chromium) opens the real pages."""
+import re
 from pathlib import Path
 
 import pytest
@@ -73,11 +74,13 @@ class Screen:
         self.page.get_by_role("button", name=button).click()
         expect(self.page.get_by_role("heading", name="Import complete")).to_be_visible()
 
-    def sidebar_number(self, page_name):
-        """The small number next to a page. It must be hidden when it is 0."""
+    def expect_sidebar_number(self, page_name, number):
+        """Check the small number next to a page. It must be hidden when it is 0.
+
+        The number is loaded again after every save, so we wait until it is right.
+        """
         link = self.page.get_by_label("Main navigation").get_by_role("link", name=page_name)
-        text = link.inner_text().split(page_name)[1].strip()
-        return int(text) if text else 0
+        expect(link).to_have_text(re.compile(rf"{page_name}\s*{number or ''}$"))
 
     def counts(self, label):
         """Read the four big numbers on Import Preview or on the result page."""
