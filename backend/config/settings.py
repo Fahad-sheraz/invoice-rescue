@@ -118,6 +118,9 @@ TEMPLATES = [
 STATIC_URL = "/static/"
 STATIC_ROOT = BACKEND_DIR / "staticfiles"
 STATICFILES_DIRS = [REACT_BUILD_DIR] if REACT_BUILD_DIR.exists() else []
+# Also serve the files directly from frontend/dist. Otherwise, with DEBUG off, a new React build without
+# "collectstatic" gives a white page: index.html is new, but its files are not found.
+WHITENOISE_USE_FINDERS = True
 STORAGES = {
     # Also makes a compressed copy of every file, so the pages load faster.
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
