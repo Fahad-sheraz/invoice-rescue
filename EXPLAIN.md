@@ -30,8 +30,8 @@ Simple notes, so I can explain this project without help. There is one part for 
 
 | File | What it does |
 |---|---|
-| `App.jsx` | Asks Django who is logged in. Shows the login page or the app. |
-| `api.js` | Every request to Django goes through this file. It also sends the CSRF token. |
+| `App.jsx` | All page addresses. Asks Django who is logged in, and sends visitors without a login to `/login`. |
+| `api.js` | Every request to Django goes through this file. It sends the CSRF token and stops after 10 seconds. |
 | `format.js` | Shows dates and money in our style. |
 | `index.css` | Colours, sizes and fonts from the design. |
 | `components/` | Shared parts: Sidebar, Button, Alert, DataTable, CountCard, StatusBadge ... |
@@ -109,7 +109,7 @@ disappear without a message. It is safer to stop and say which row to correct.
 | File | What it does |
 |---|---|
 | `useLoad.js` | Loads data for a page. Ignores an old answer that arrives too late. |
-| `components/Loaded.jsx` | Shows "Loading", an error with "Try again", or the page. |
+| `components/Loaded.jsx` | Shows grey boxes, an error with "Try again", or the page. |
 | `components/Layout.jsx` | The sidebar and the page. Loads the small numbers in the sidebar. |
 | `components/Tabs, Pagination, SidePanel, Field, Money, SearchBox, DownloadButton, EmptyNote` | Shared parts. |
 | `pages/` | One file for each page: result, Dashboard, Conflicts, Needs Review, Invoices, History. |
@@ -247,3 +247,88 @@ There is no limit for wrong logins and no "forgot password" page. On the free pl
 **5. How do you add a new cleaning rule?**
 Change one function in `cleaning.py` and add an example in `test_cleaning.py`. Preview, import and Needs Review all use
 the same function.
+
+---
+
+# After the review: page addresses, loading and ngrok
+
+## What was wrong, and why
+
+| Problem | Cause |
+|---|---|
+| "Loading…" at the top left, sometimes forever | The whole app waited for one answer (who is logged in?), and a request had no time limit. |
+| Login had no address of its own | The login form was drawn over any page. The address did not change. |
+| Log out after the login was over showed an error | "You are not logged in" was handled like a crash. |
+| A wrong address opened the dashboard | A rule sent every unknown address there, without a message. |
+| Refresh on the preview gave no message | The page went to Import, but did not say why. |
+| Refresh on page 3 of a list went back to page 1 | The page number was only in the memory of React, not in the address. |
+| White page on ngrok after a new build | With `DEBUG` off, Django read the files from `backend/staticfiles`. The new files were only in `frontend/dist`. |
+
+## What each new file does
+
+| File | What it does |
+|---|---|
+| `loginAddress.js` | Makes `/login?next=...`, and checks that "next" is a page of this app. |
+| `usePageNumber.js` | Keeps the page number of a list in the address (`?page=3`). |
+| `useIsSlow.js` | Says "slow" after 300 ms. |
+| `components/Placeholder.jsx` | The grey boxes for cards and tables. |
+| `components/RequestError.jsx` | An error message, with "Try again" if the server was the problem. |
+| `pages/NotFoundPage.jsx` | "Page not found", with a link to the dashboard. |
+| `tests/browser/test_page_addresses.py` | Login, next, log out, unknown pages, Refresh, Back and Forward. |
+| `tests/browser/test_loading.py` | A slow, broken or missing server. It uses a false clock, so the tests do not wait 10 real seconds. |
+
+## How it works now
+
+**Opening a page:** the browser remembers only "I was logged in" (no name, no secret). If yes, the sidebar and the title
+are there at once, and the page asks Django for its data. If Django answers 401, the login is over, and React opens
+`/login?next=<that page>`. After the login the admin is back on the same page with the same filters.
+
+**Loading:**
+
+1. Until React has started, a small circle turns in the middle of the page (`index.html`).
+2. Then the sidebar and the title stay visible. After 300 ms, grey boxes show the shape of the page.
+3. After 10 seconds, or if the request fails, there is an error with "Try again".
+
+**An import without an answer:** maybe Django saved it, maybe not. The page says so. "Try again" is safe, because Django
+compares the counts again. If the first try was saved, the second one saves nothing and shows the new numbers.
+
+**ngrok:** `WHITENOISE_USE_FINDERS` in `settings.py` lets Django read the new React files directly. Django looks for
+files only when it starts, so **restart the server after every build**.
+
+In `.env`, the ngrok address must be in `ALLOWED_HOSTS` (only the name) and in `CSRF_TRUSTED_ORIGINS` (with `https://`).
+For a public link `DEBUG` must be `False`, because error pages with `DEBUG=True` show code and settings to strangers.
+Then open the app only with the ngrok address: `localhost` does not work, because Django asks for https. The tests need
+`DEBUG=True`. For that, run `$env:DEBUG="True"` in the PowerShell window where you start the tests.
+
+## My 2-minute talk
+
+> My reviewer found problems with addresses and loading. I first repeated each one in a real browser, to find the cause.
+>
+> The biggest cause was one question at the start: who is logged in? The whole app waited for the answer, without a time
+> limit. Now nothing waits for it. The browser remembers that I was logged in, so the page is there at once. That is only
+> for the look. Django still checks the login for every request.
+>
+> Login is now a real address. If I open a page without a login, the address of that page goes into "next", and I come
+> back to it later. I only accept a page of my own app there. Otherwise someone could send a link that opens a bad
+> website after the login.
+>
+> For loading I use grey boxes, but only after 300 milliseconds, because boxes for a very short time would only flicker.
+> After 10 seconds there is an error and a button to try again.
+
+## 5 questions the reviewer may ask
+
+**1. Why is it dangerous to accept any "next"?**
+A stranger could send `/login?next=//evil.com`. The admin logs in on our real page and then lands on a false website that
+asks for the password again. The browser itself reads the address for us, so tricks like `/\evil.com` are found too.
+
+**2. Can someone change "was logged in" in the browser and see data?**
+No. They see an empty page frame for a moment. Every API asks Django for the login and answers 401.
+
+**3. Why does an expired login open `/login?next=...`, but "Log out" only `/login`?**
+With an expired login the admin wants to continue the work. After "Log out" the work is finished.
+
+**4. Why does a refresh on the preview not show the preview again?**
+The preview saves nothing, and the browser forgets a chosen file after a refresh. So we ask for the file again.
+
+**5. Is 10 seconds enough for a big file?**
+Usually, but I did not measure it with 10,000 rows on a slow connection. The limit is one number in `api.js`: `MAX_WAIT`.
