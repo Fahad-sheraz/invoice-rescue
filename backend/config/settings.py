@@ -90,7 +90,7 @@ AUTH_PASSWORD_VALIDATORS = [
 REST_FRAMEWORK = {
     # Every API needs a login unless a view says something else.
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
-    "DEFAULT_AUTHENTICATION_CLASSES": ["invoices.session_login.SessionLogin"],
+    "DEFAULT_AUTHENTICATION_CLASSES": ["invoices.api.session_login.SessionLogin"],
     # Only plain JSON. We do not need the web pages that REST framework can add.
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
 }

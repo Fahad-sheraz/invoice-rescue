@@ -7,7 +7,7 @@ from playwright.sync_api import expect
 
 from conftest import SAMPLE_FILE
 
-SCREENSHOTS = Path(settings.PROJECT_DIR) / "screenshots"
+SCREENSHOTS = Path(settings.PROJECT_DIR) / "docs" / "screenshots"
 
 
 @pytest.fixture(scope="session")

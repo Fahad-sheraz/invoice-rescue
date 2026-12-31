@@ -1,7 +1,7 @@
 """The History page."""
 from datetime import datetime, timezone
 
-from invoices.formatting import format_time
+from invoices.services.formatting import format_time
 from invoices.models import ImportRun
 
 from .helpers import counts, import_file

@@ -5,7 +5,7 @@ from django.utils import timezone
 
 from .changes import change_invoice, remember_version, write_history
 from .classify import InvoiceDetails, different_fields, fingerprint, show_field
-from .models import Conflict
+from ..models import Conflict
 from .saved_data import one_save_at_a_time
 
 

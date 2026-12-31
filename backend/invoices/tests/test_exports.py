@@ -1,7 +1,7 @@
 """The two CSV downloads."""
 import pytest
 
-from invoices.exports import safe_text
+from invoices.services.exports import safe_text
 from invoices.models import Invoice
 
 from .helpers import COLUMNS, counts, import_file, make_csv, read_download

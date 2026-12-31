@@ -9,7 +9,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
 
-from .classify import InvoiceDetails
+from .services.classify import InvoiceDetails
 
 
 class Customer(models.Model):

@@ -1,8 +1,8 @@
 """The uploaded file: encodings, bad files, limits and row numbers."""
 import pytest
 
-from invoices import csv_file
-from invoices.csv_file import FileProblem, read_csv_file
+from invoices.services import csv_file
+from invoices.services.csv_file import FileProblem, read_csv_file
 
 from .helpers import COLUMNS, make_csv
 

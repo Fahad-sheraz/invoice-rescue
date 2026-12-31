@@ -20,6 +20,6 @@ def react_page(request):
 
 
 urlpatterns = [
-    path("api/", include("invoices.urls")),
+    path("api/", include("invoices.api.urls")),
     re_path(r"^(?!api/|static/).*$", react_page),
 ]

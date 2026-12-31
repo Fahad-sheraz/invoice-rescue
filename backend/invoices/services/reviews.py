@@ -3,7 +3,7 @@ from django.db.models import Q
 
 from .changes import change_invoice, write_history
 from .cleaning import CleaningError, check_length, clean_amount, clean_phone, clean_text, make_positive
-from .models import Invoice
+from ..models import Invoice
 from .saved_data import one_save_at_a_time
 
 PHONE_IS_MISSING = Q(phone="")

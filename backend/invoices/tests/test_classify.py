@@ -1,7 +1,7 @@
 """Valid, duplicate, conflict or rejected, and which rows belong to one customer."""
 import pytest
 
-from invoices.importer import check_file
+from invoices.services.importer import check_file
 
 from .helpers import make_csv
 

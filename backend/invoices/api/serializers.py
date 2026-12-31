@@ -1,5 +1,5 @@
 """Turns our Python objects into the JSON that React receives."""
-from .classify import (
+from ..services.classify import (
     CONFLICT,
     DUPLICATE,
     FIELD_LABELS,
@@ -9,10 +9,10 @@ from .classify import (
     different_fields,
     show_field,
 )
-from .cleaning import clean_text
-from .formatting import format_phone, format_time
-from .reviews import amount_is_zero, phone_is_missing
-from .totals import signed_amount
+from ..services.cleaning import clean_text
+from ..services.formatting import format_phone, format_time
+from ..services.reviews import amount_is_zero, phone_is_missing
+from ..services.totals import signed_amount
 
 
 def preview_as_json(checked):

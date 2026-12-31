@@ -4,7 +4,7 @@ from dataclasses import asdict, dataclass
 
 from .classify import CONFLICT, DUPLICATE, REJECTED, VALID, classify_rows, fingerprint
 from .csv_file import CsvFile, read_csv_file
-from .models import Conflict, ImportRow, ImportRun, Invoice, InvoiceVersion
+from ..models import Conflict, ImportRow, ImportRun, Invoice, InvoiceVersion
 from .saved_data import load_customers, load_known_invoices, one_save_at_a_time, save_customers
 
 BATCH = 1000  # how many rows we send to the database at once

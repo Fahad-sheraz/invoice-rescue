@@ -9,7 +9,7 @@ from django.db.models.functions import Lower
 
 from .cleaning import clean_text, remove_phone_prefix
 from .formatting import format_month
-from .models import Invoice
+from ..models import Invoice
 
 # What the admin can choose -> the statuses in the database.
 STATUS_CHOICES = {

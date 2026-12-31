@@ -6,7 +6,7 @@ from django.db import connection, transaction
 from .classify import KnownInvoice
 from .cleaning import clean_text
 from .customers import CustomerBook, KnownCustomer
-from .models import Conflict, Customer, Invoice
+from ..models import Conflict, Customer, Invoice
 
 SAVE_LOCK = 1  # any number works, as long as everyone uses the same one
 

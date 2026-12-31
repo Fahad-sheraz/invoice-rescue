@@ -4,7 +4,7 @@ from dataclasses import replace
 from django.utils import timezone
 
 from .classify import FIELD_LABELS, fingerprint, show_field
-from .models import Change, Conflict, Customer, InvoiceVersion
+from ..models import Change, Conflict, Customer, InvoiceVersion
 from .saved_data import load_customers, save_customers
 
 

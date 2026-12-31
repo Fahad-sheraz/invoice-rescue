@@ -12,16 +12,16 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import serializers
-from .classify import CONFLICT, DUPLICATE, REJECTED, VALID
-from .conflicts import AlreadyDecided, decide_conflict
-from .csv_file import MAX_FILE_SIZE, FileProblem
-from .exports import clean_export, error_report
-from .filters import FilterProblem, check_filters, filter_choices, filter_invoices
-from .importer import CountsChanged, check_file, save_import
-from .models import Change, Conflict, ImportRun, Invoice
+from ..services.classify import CONFLICT, DUPLICATE, REJECTED, VALID
+from ..services.conflicts import AlreadyDecided, decide_conflict
+from ..services.csv_file import MAX_FILE_SIZE, FileProblem
+from ..services.exports import clean_export, error_report
+from ..services.filters import FilterProblem, check_filters, filter_choices, filter_invoices
+from ..services.importer import CountsChanged, check_file, save_import
+from ..models import Change, Conflict, ImportRun, Invoice
 from .request_data import read_text
-from .reviews import AlreadyFixed, FixProblem, fix_invoice, invoices_to_review
-from .totals import dashboard_totals, describe_list
+from ..services.reviews import AlreadyFixed, FixProblem, fix_invoice, invoices_to_review
+from ..services.totals import dashboard_totals, describe_list
 
 ROWS_PER_PAGE = 50
 OPEN_CONFLICTS = Conflict.objects.filter(decision=Conflict.Decision.OPEN)

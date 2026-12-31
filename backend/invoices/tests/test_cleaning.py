@@ -4,8 +4,8 @@ from decimal import Decimal
 
 import pytest
 
-from invoices import cleaning
-from invoices.cleaning import CleaningError
+from invoices.services import cleaning
+from invoices.services.cleaning import CleaningError
 
 
 def reason(clean, value):

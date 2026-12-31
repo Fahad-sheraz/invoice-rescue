@@ -5,7 +5,7 @@ import pytest
 from django.apps import apps
 from django.core.files.uploadedfile import SimpleUploadedFile
 
-from invoices import importer
+from invoices.services import importer
 from invoices.models import Change, Conflict, Customer, ImportRow, ImportRun, Invoice
 
 from .helpers import COLUMNS, counts, import_file, make_csv
