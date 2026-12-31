@@ -26,7 +26,10 @@ def screen(page, live_server, request):
     page.on("console", lambda message: problems.append(message.text) if message.type == "error" else None)
     page.on("pageerror", lambda error: problems.append(str(error)))
     page.on("response", lambda answer: problems.append(f"{answer.status} {answer.url}") if answer.status >= 500 else None)
-    yield Screen(page, live_server.url, request.config.getoption("--save-screenshots"))
+    screen = Screen(page, live_server.url, request.config.getoption("--save-screenshots"))
+    yield screen
+    if screen.server_errors_are_expected:
+        return
     # The browser itself writes a line when an answer is 400, 401 or 409. Those are expected here.
     unexpected = [text for text in problems if "Failed to load resource" not in text]
     assert unexpected == [], "The browser console shows errors"
@@ -37,6 +40,7 @@ class Screen:
         self.page = page
         self.url = url
         self.save_screenshots = save_screenshots
+        self.server_errors_are_expected = False  # a test can change this if it breaks the server on purpose
 
     def open(self, path):
         self.page.goto(self.url + path)
@@ -56,6 +60,11 @@ class Screen:
         """Click a page in the sidebar."""
         self.page.get_by_label("Main navigation").get_by_role("link", name=page_name).click()
         expect(self.page.get_by_role("heading", name=page_name, level=1)).to_be_visible()
+
+    def go_to_import(self):
+        """The title of this page is not the same as its name in the sidebar."""
+        self.page.get_by_label("Main navigation").get_by_role("link", name="Import").click()
+        expect(self.page.get_by_role("heading", name="Import invoices")).to_be_visible()
 
     def import_file(self, button, file=SAMPLE_FILE):
         """Do the whole import: choose the file, look at the preview, click the button."""
@@ -81,5 +90,6 @@ class Screen:
         if self.save_screenshots:
             self.page.evaluate("document.fonts.ready")
             self.page.mouse.move(0, 0)  # so no row is coloured by the mouse
-            expect(self.page.get_by_text("Loading…")).to_have_count(0)
+            if not name.startswith("loading"):
+                expect(self.page.get_by_role("status", name="Loading")).to_have_count(0)
             self.page.screenshot(path=SCREENSHOTS / f"{name}.png", full_page=True)
