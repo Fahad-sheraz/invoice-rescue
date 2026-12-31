@@ -14,16 +14,16 @@ Simple notes, so I can explain this project without help. There is one part for 
 |---|---|
 | `config/settings.py` | All settings. Secrets come from `.env`, never from the code. |
 | `config/urls.py` | `/api/...` goes to Django. Every other address shows the React app. |
-| `invoices/cleaning.py` | One small function for each value: phone, date, amount, email, method, status. No database. |
-| `invoices/csv_file.py` | Turns the uploaded file into rows. Stops if the whole file is bad. |
-| `invoices/classify.py` | Decides for each row: valid, duplicate, conflict or rejected. |
-| `invoices/customers.py` | Decides which invoices belong to one customer. |
-| `invoices/importer.py` | Puts the steps together: read, clean, classify. |
-| `invoices/formatting.py` | Writes values for people, for example `Rs 1,250.50`. |
-| `invoices/serializers.py` | Turns the result into JSON for React. |
-| `invoices/views.py` | The API. No business rules here. |
-| `invoices/login.py`, `session_login.py` | Login, logout, and how the API knows who is logged in. |
-| `invoices/request_data.py` | Reads text that the browser sends, safely. |
+| `invoices/services/cleaning.py` | One small function for each value: phone, date, amount, email, method, status. No database. |
+| `invoices/services/csv_file.py` | Turns the uploaded file into rows. Stops if the whole file is bad. |
+| `invoices/services/classify.py` | Decides for each row: valid, duplicate, conflict or rejected. |
+| `invoices/services/customers.py` | Decides which invoices belong to one customer. |
+| `invoices/services/importer.py` | Puts the steps together: read, clean, classify. |
+| `invoices/services/formatting.py` | Writes values for people, for example `Rs 1,250.50`. |
+| `invoices/api/serializers.py` | Turns the result into JSON for React. |
+| `invoices/api/views.py` | The API. No business rules here. |
+| `invoices/api/login.py`, `session_login.py` | Login, logout, and how the API knows who is logged in. |
+| `invoices/api/request_data.py` | Reads text that the browser sends, safely. |
 | `conftest.py`, `invoices/tests/` | The tests. `tests/browser/` opens the real pages in a real browser. |
 
 **Frontend (React), folder `frontend/src/`**
@@ -31,8 +31,8 @@ Simple notes, so I can explain this project without help. There is one part for 
 | File | What it does |
 |---|---|
 | `App.jsx` | All page addresses. Asks Django who is logged in, and sends visitors without a login to `/login`. |
-| `api.js` | Every request to Django goes through this file. It sends the CSRF token and stops after 10 seconds. |
-| `format.js` | Shows dates and money in our style. |
+| `utils/api.js` | Every request to Django goes through this file. It sends the CSRF token and stops after 10 seconds. |
+| `utils/format.js` | Shows dates and money in our style. |
 | `index.css` | Colours, sizes and fonts from the design. |
 | `components/` | Shared parts: Sidebar, Button, Alert, DataTable, CountCard, StatusBadge ... |
 | `pages/` | One file for each page. |
@@ -95,20 +95,20 @@ disappear without a message. It is safer to stop and say which row to correct.
 |---|---|
 | `models.py` | The database tables: customers, imports, rows, invoices, versions, conflicts, changes. |
 | `migrations/` | Made by Django from `models.py`. It creates the tables. |
-| `saved_data.py` | Reads what is already saved. Also has the lock, so only one person saves at a time. |
-| `importer.py` | Now also saves an import: everything or nothing. |
-| `changes.py` | The only place that changes a saved invoice. It always writes the history too. |
-| `conflicts.py` | Saves the decision "Keep old" or "Use new". |
-| `reviews.py` | Needs Review: checks and saves a fix. |
-| `filters.py` | One function that finds invoices. The dashboard, the list and the export all use it. |
-| `totals.py` | All money calculations. |
-| `exports.py` | Makes the two CSV downloads. |
+| `services/saved_data.py` | Reads what is already saved. Also has the lock, so only one person saves at a time. |
+| `services/importer.py` | Now also saves an import: everything or nothing. |
+| `services/changes.py` | The only place that changes a saved invoice. It always writes the history too. |
+| `services/conflicts.py` | Saves the decision "Keep old" or "Use new". |
+| `services/reviews.py` | Needs Review: checks and saves a fix. |
+| `services/filters.py` | One function that finds invoices. The dashboard, the list and the export all use it. |
+| `services/totals.py` | All money calculations. |
+| `services/exports.py` | Makes the two CSV downloads. |
 
 **Frontend, folder `frontend/src/`**
 
 | File | What it does |
 |---|---|
-| `useLoad.js` | Loads data for a page. Ignores an old answer that arrives too late. |
+| `hooks/useLoad.js` | Loads data for a page. Ignores an old answer that arrives too late. |
 | `components/Loaded.jsx` | Shows grey boxes, an error with "Try again", or the page. |
 | `components/Layout.jsx` | The sidebar and the page. Loads the small numbers in the sidebar. |
 | `components/Tabs, Pagination, SidePanel, Field, Money, SearchBox, DownloadButton, EmptyNote` | Shared parts. |
@@ -189,9 +189,9 @@ again, `cleaning.py` takes the `'` away.
 | `.python-version`, `.node-version` | The versions that Render must use. The same as on my computer. |
 | `management/commands/protect_tables.py` | Closes all tables for other database users. A second lock next to the setting in Supabase. |
 | `README.md` | Setup, tests, going live, assumptions. |
-| `DEMO_SCRIPT.md` | The 5-minute demo. |
-| `CLIENT_UPDATE.md` | The message for the client. |
-| `FINAL_CHECK.md` | Every requirement and where the proof is. |
+| `docs/DEMO_SCRIPT.md` | The 5-minute demo. |
+| `docs/CLIENT_UPDATE.md` | The message for the client. |
+| `docs/FINAL_CHECK.md` | Every requirement and where the proof is. |
 
 ## How the data moves on the live server
 
@@ -268,9 +268,9 @@ the same function.
 
 | File | What it does |
 |---|---|
-| `loginAddress.js` | Makes `/login?next=...`, and checks that "next" is a page of this app. |
-| `usePageNumber.js` | Keeps the page number of a list in the address (`?page=3`). |
-| `useIsSlow.js` | Says "slow" after 300 ms. |
+| `utils/loginAddress.js` | Makes `/login?next=...`, and checks that "next" is a page of this app. |
+| `hooks/usePageNumber.js` | Keeps the page number of a list in the address (`?page=3`). |
+| `hooks/useIsSlow.js` | Says "slow" after 300 ms. |
 | `components/Placeholder.jsx` | The grey boxes for cards and tables. |
 | `components/RequestError.jsx` | An error message, with "Try again" if the server was the problem. |
 | `pages/NotFoundPage.jsx` | "Page not found", with a link to the dashboard. |
@@ -331,4 +331,4 @@ With an expired login the admin wants to continue the work. After "Log out" the 
 The preview saves nothing, and the browser forgets a chosen file after a refresh. So we ask for the file again.
 
 **5. Is 10 seconds enough for a big file?**
-Usually, but I did not measure it with 10,000 rows on a slow connection. The limit is one number in `api.js`: `MAX_WAIT`.
+Usually, but I did not measure it with 10,000 rows on a slow connection. The limit is one number in `utils/api.js`: `MAX_WAIT`.

@@ -6,7 +6,7 @@ A new chat can continue from here. Read `PROMPT.md` first, then this file, then 
 
 - Project folders, design, sample file, fonts, pinned packages
 - **Checkpoint 1** (tag `checkpoint-1`): cleaning, classifying, login, preview API, React pages Login, Import and
-  Import Preview, tests, `screenshots/checkpoint-1-preview.png`, `EXPLAIN.md` part 1
+  Import Preview, tests, `docs/screenshots/checkpoint-1-preview.png`, `EXPLAIN.md` part 1
 
 - **Checkpoint 2** (tag `checkpoint-2`): database, import, Conflicts, Needs Review, Dashboard, Invoices, History,
   both downloads, tests for all of it, screenshots of every page, `EXPLAIN.md` part 2

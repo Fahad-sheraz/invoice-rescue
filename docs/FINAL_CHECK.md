@@ -1,13 +1,13 @@
 # Final check
 
 Every requirement of `PROMPT.md`, and where the proof is. Test files are in `backend/invoices/tests/`, pictures in
-`screenshots/`. "Final run" means: the real app with an empty local database, used by a script in a real browser.
+`docs/screenshots/`. "Final run" means: the real app with an empty local database, used by a script in a real browser.
 
 | # | Requirement | State | Proof |
 |---|---|---|---|
 | **2** | **Technology** | | |
 | 2.1 | React + Vite + JavaScript + React Router + Tailwind, Django + DRF, PostgreSQL, pinned versions | done | `requirements.txt`, `package-lock.json` |
-| 2.2 | `cleaning`, `classify`, `importer`, `totals`, `views` are separate. All rules are in Django. | done | `backend/invoices/` |
+| 2.2 | `cleaning`, `classify`, `importer`, `totals`, `views` are separate. All rules are in Django. | done | `backend/invoices/services/`, `backend/invoices/api/` |
 | **3** | **Cleaning rules** | | |
 | 3.1 | Text, invoice number, name, email | done | `test_cleaning.py` |
 | 3.2 | Phone: all 5 formats, saved as `+923...`, wrong ones refused | done | `test_every_way_to_write_a_phone...`, `test_wrong_phone_is_refused` |

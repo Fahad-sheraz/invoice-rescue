@@ -12,16 +12,46 @@ only the good rows. It never overwrites or loses data without telling the admin.
 - **History:** every import, every fix and every decision, with name and time.
 - **Downloads:** a clean CSV export and an error report.
 
-![Import preview](screenshots/import-preview.png)
+![Import preview](docs/screenshots/import-preview.png)
 
 Made with React (Vite, Tailwind CSS), Django with Django REST Framework, and PostgreSQL.
 
 | Read this | For |
 |---|---|
-| [EXPLAIN.md](EXPLAIN.md) | how the code works |
-| [DEMO_SCRIPT.md](DEMO_SCRIPT.md) | a 5-minute demo |
-| [CLIENT_UPDATE.md](CLIENT_UPDATE.md) | a message for the client |
-| [FINAL_CHECK.md](FINAL_CHECK.md) | every requirement and its proof |
+| [EXPLAIN.md](docs/EXPLAIN.md) | how the code works |
+| [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | a 5-minute demo |
+| [CLIENT_UPDATE.md](docs/CLIENT_UPDATE.md) | a message for the client |
+| [FINAL_CHECK.md](docs/FINAL_CHECK.md) | every requirement and its proof |
+
+## Project structure
+
+| Folder or file | What is inside |
+|---|---|
+| `backend/` | the Django project |
+| `backend/config/` | settings and the main web addresses |
+| `backend/conftest.py` | things that every test can use |
+| `backend/invoices/` | our Django app |
+| `backend/invoices/models.py` | the database tables |
+| `backend/invoices/api/` | what the browser talks to: addresses, views, login, JSON. No business rules. |
+| `backend/invoices/services/` | all business rules: cleaning, classifying, importing, conflicts, reviews, totals, exports |
+| `backend/invoices/management/` | our own command `protect_tables` |
+| `backend/invoices/migrations/` | the steps that create the tables, made by Django |
+| `backend/invoices/tests/` | all tests. `browser/` tests the real pages in a real browser. |
+| `frontend/` | the React project |
+| `frontend/src/main.jsx` | starts React |
+| `frontend/src/App.jsx` | all page addresses and the login check |
+| `frontend/src/index.css` | colours, sizes and fonts |
+| `frontend/src/pages/` | one file for each page |
+| `frontend/src/components/` | shared parts, for example the sidebar, buttons and tables |
+| `frontend/src/hooks/` | shared React logic: loading data, page numbers |
+| `frontend/src/utils/` | small helpers: requests to Django, dates and money, the login address |
+| `frontend/src/assets/fonts/` | the fonts |
+| `docs/` | explanations, the demo script, the final check and the original task (`PROMPT.md`) |
+| `docs/design/` | the original design, only for reference |
+| `docs/screenshots/` | a picture of every page |
+| `sample/` | the client's CSV file |
+| `build.sh`, `render.yaml` | tell Render how to build and start the app |
+| `.env.example` | an example of the settings. Your own `.env` is never in Git. |
 
 ## Start the app on your computer
 

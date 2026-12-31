@@ -27,7 +27,7 @@
 | 4:10 | **History** → **Imports**, then **Changes**. | "Every import and every change, with the old value, the new value, who and when." |
 | 4:35 | Show the window with the tests. | "The tests check every rule and all these numbers, also in a real browser." |
 
-**If something goes wrong:** the folder `screenshots/` has a picture of every step.
+**If something goes wrong:** the folder `docs/screenshots/` has a picture of every step.
 
 ## Empty the demo database safely
 
